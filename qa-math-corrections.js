@@ -6,7 +6,7 @@
     /* Legacy V1.1.0 overrides (lab remap, generic E1/E1.0.1 renderers, otto/cog/master-cylinder
        renderers, render-safety wrapper). F1.12.3 ships its own lab mapping and newer dedicated
        renderers for all of these; applying them on F1.12.3 regressed 26 live calculators, so they
-       stay disabled. The formula corrections above still apply. */
+       stay disabled. The obsolete formula overrides were removed; F1.12.4 supplies the corrected formulas. */
     const APPLY_LEGACY_OVERRIDES=false;
     if (APPLY_LEGACY_OVERRIDES && typeof ghLabForCalc==='function') {
       const originalTowing=new Set(['tongue_weight','gcwr_payload','trailer_sway','brake_controller_gain','towing_squat','trailer_tire_load']);
