@@ -34,6 +34,24 @@ Every step that writes to the project needs explicit owner approval first.
 | 15 | `0405_premium_saved_calculations.sql` | PREMIUM-FOUNDATION (new) |
 | 16 | `0406_premium_engineering_analyses.sql` | PREMIUM-FOUNDATION (new) |
 
+## Prepared, not applied: 0410 (Stage 2 calculator repair formula versions)
+
+**Status (2026-11-28): PREPARED, NOT APPLIED.** Nothing in this section has been run against any Supabase project. No production preflight, dry run or apply is authorized by this preparation; each needs the owner's explicit, separate authorization.
+
+**The migration.** `0410_formula_versions_stage2_calculator_repairs.sql` (sha256 `355c0c137a94b9683e9f9b31af381361716f1f4017a0513a6dcae6bbf890905e`) adds six `formula_versions` rows: `diesel_power_from_fuel` `fv1-b16d2d94`, `piston_position` `fv1-09188b84`, `cranking_compression` `fv1-59c91f10`, `wet_bulb` `fv1-782fda42`, `rc_fuel_stint` `fv1-6d100b74`, `diesel_smoke_limit` `fv1-64771dd0`.
+- It changes or deletes nothing, and running it twice is harmless. It runs as a single transaction; its post-condition (`PF_0410_POSTCONDITION`) aborts everything unless the six new rows carry their own registry and the six original rows remain.
+- Review package: `docs/STAGE-2-CALCULATOR-REPAIRS.md` (PR #31). Throwaway proof: `sh premium/tests/fv0410-throwaway-db.sh` (50 checks, last recorded run against `62b8a65`).
+
+**Package: 0410 only (20 files, 0001–0410; 0501 is not included).** Release order: 0410 on production first, then the PR #31 code, then separate live verification. 0501 follows later under its own release process.
+
+**Workflow change (branch `ops/provision-0410`, from `main` `9903ee4`):**
+- `PINNED_SHA` is `62b8a65f535da3d67eeab3e7d06bf50312280b39`, the PR #31 commit whose `supabase/` folder is `c69ec51`'s package plus 0410 (the only other difference is this documentation file); it contains no 0501.
+- The manifest has 20 lines: the 19 earlier hashes, unchanged, plus 0410.
+- `PRODUCTION_EXPECTED_PENDING` is `0410_formula_versions_stage2_calculator_repairs.sql`. The comments and messages say 20 files, and "production at 0409 → only 0410".
+- `premium/tests/workflow-pending-gate.test.py` is moved from the 0409 release to 0410 (every case kept; one added: 0501 is refused as outside the package).
+- Every gate is unchanged: manual start only, typed project ref and APPLY, the Environment approval before any credential, the package check (commit, file names, order, hashes, frozen sources), the exact production pending list, the fresh dry run before apply, and the "up to date" check after it.
+- **Checked locally (2026-11-28):** the workflow's own verify step, run against a checkout of `62b8a65`, prints "20 files, approved order, all checksums match", with every frozen source OK; at the PR #31 head (which also holds 0501) it refuses. `python3 premium/tests/workflow-pending-gate.test.py`: 61 checks, 0 failures.
+
 ## Applied: 0409 (Fuel Pump Sizing formula version, M1 decision D1)
 
 | # | File | Origin |

@@ -1,7 +1,8 @@
 # Gearhead Labs — Supabase provisioning (MANUAL ONLY, APPROVAL-GATED)
 #
-# Applies the approved 19-file migration package (0001-0409), read directly from the repository at the
-# pinned commit below (c69ec51, the commit that adds 0409, M1 decision D1; prepared for owner review, not applied).
+# Applies the approved 20-file migration package (0001-0410), read directly from the repository at the
+# pinned commit below (62b8a65, PR #31's commit whose package is 0001-0409 plus 0410, the Stage 2 formula versions;
+# prepared for owner review, not applied). 0501 is not in this package.
 # No SQL is retyped or transcribed anywhere.
 #
 # Safety design
@@ -12,15 +13,15 @@
 #   * You must also type the target project ref; the run stops if it does not match the Environment.
 #   * Every job that can reach a database uses the Environment, so it waits for a required
 #     reviewer's approval before any credential is released.
-#   * The package is verified before any credential is touched: exact commit, exact 19 file names,
+#   * The package is verified before any credential is touched: exact commit, exact 20 file names,
 #     exact order, exact SHA-256 of every file, and the frozen-source hashes.
 #   * The dry run FAILS (red) unless the pending list is positively verified (pending_gate below):
-#     production must show exactly PRODUCTION_EXPECTED_PENDING (this release: only 0409); a rehearsal
-#     project must show a non-empty exact end of the approved order (fresh project: all 19) or an
+#     production must show exactly PRODUCTION_EXPECTED_PENDING (this release: only 0410); a rehearsal
+#     project must show a non-empty exact end of the approved order (fresh project: all 20) or an
 #     explicit "up to date". Unparseable, empty, duplicated, reordered or skipped lists fail.
 #   * Apply refuses to run unless the target's pending list is exactly the END of the approved order:
-#     all 19 files for a fresh, empty project, or only the files after the last one already applied
-#     (production at 0408 -> only 0409). It never applies a reordered set or skips a file. The CLI also
+#     all 20 files for a fresh, empty project, or only the files after the last one already applied
+#     (production at 0409 -> only 0410). It never applies a reordered set or skips a file. The CLI also
 #     refuses if the target's recorded history contains a version that is not in this package.
 #   * Credentials: one Environment secret (database password). It is masked in logs and never printed.
 
@@ -57,11 +58,11 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PINNED_SHA: c69ec51e47af7d2120ad82a4f8aa6a0e7522de67
+  PINNED_SHA: 62b8a65f535da3d67eeab3e7d06bf50312280b39
   SUPABASE_CLI_VERSION: 2.119.0
-  # What production must show pending for THIS release (newline-separated, in order). Production is at 0408.
+  # What production must show pending for THIS release (newline-separated, in order). Production is at 0409.
   # Change it only together with a new pinned package.
-  PRODUCTION_EXPECTED_PENDING: "0409_formula_versions_fuel_pump_validity.sql"
+  PRODUCTION_EXPECTED_PENDING: "0410_formula_versions_stage2_calculator_repairs.sql"
   # The pending-migration gate, defined once and loaded by the dry-run and apply jobs (they check out the
   # pinned commit, which has no helper scripts). Tested by premium/tests/workflow-pending-gate.test.py.
   PENDING_GATE_SH: |
@@ -75,11 +76,11 @@ env:
     #
     # pending_gate TARGET CLI_OUTPUT_FILE APPROVED_LIST_FILE PRODUCTION_EXPECTED
     #   APPROVED_LIST_FILE: the approved file names, one per line, in apply order (the pinned package).
-    #   PRODUCTION_EXPECTED: newline-separated list production must show pending, exactly (this release: 0409 only).
+    #   PRODUCTION_EXPECTED: newline-separated list production must show pending, exactly (this release: 0410 only).
     # Policy:
     #   production  pending must equal PRODUCTION_EXPECTED exactly; "up to date" or anything else fails.
     #   rehearsal   pending must be a non-empty exact END of the approved order (a fresh, empty project: all
-    #               19 files); an explicit "up to date" passes as "nothing pending".
+    #               20 files); an explicit "up to date" passes as "nothing pending".
     #   other       fails.
     # Prints "pending: <file>" lines, then "verdict: PASS <why>" (return 0) or "verdict: FAIL <why>" (return 1).
     pending_gate() {
@@ -208,17 +209,18 @@ jobs:
           e5e0cb582c9ed19c17134bace602f539697ae3f10af813f08486de6a5181de70  supabase/migrations/0407_premium_product_model.sql
           df92a3e050bc7cbc46d5e1c1d6fe3822a7a82db58a2ebc5fe3965138380c4c49  supabase/migrations/0408_formula_versions_corrected_formulas.sql
           29cbdcd08bda08630126e65f89a99f1226766d8568c58330486f3262d61f5534  supabase/migrations/0409_formula_versions_fuel_pump_validity.sql
+          355c0c137a94b9683e9f9b31af381361716f1f4017a0513a6dcae6bbf890905e  supabase/migrations/0410_formula_versions_stage2_calculator_repairs.sql
           EOF
           expected="$(awk '{print $2}' "$RUNNER_TEMP/manifest.sha256" | xargs -n1 basename)"
           actual="$(ls -1 supabase/migrations/*.sql | xargs -n1 basename | LC_ALL=C sort)"
           if [ "$expected" != "$actual" ]; then
-            echo "::error::Migration directory does not contain exactly the approved 19 files in the approved order."
+            echo "::error::Migration directory does not contain exactly the approved 20 files in the approved order."
             diff <(echo "$expected") <(echo "$actual") || true
             exit 1
           fi
           sha256sum -c "$RUNNER_TEMP/manifest.sha256"
           awk '!/^#/ && NF{print $1"  "$2}' supabase/FROZEN-SOURCES.sha256 | sha256sum -c -
-          echo "Package verified: commit $PINNED_SHA, 19 files, approved order, all checksums match."
+          echo "Package verified: commit $PINNED_SHA, 20 files, approved order, all checksums match."
 
   dry-run:
     name: Dry run (no database changes)
