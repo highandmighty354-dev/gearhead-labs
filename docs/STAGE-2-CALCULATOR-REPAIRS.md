@@ -6,6 +6,7 @@ Branch `fix/stage-2-calculator-repairs`, from `main` `b58e1f0`; **`main` `9903ee
 
 - **2026-11-18, owner:** repair exactly GH-DEF-045, 046, 047, 048, 050, 053, 054, 055 and 057.
 - **Excluded:** GH-DEF-049, 052 and 056; `qa-math-corrections.js`; Premium access; analytics; Supabase; Stripe; and PRs #27, #28 and #29.
+- **2026-11-28, owner:** `qa-math-corrections.js` was then authorized for one change only on this branch, CR-01 (the removal of its obsolete formula-override block); see "Update of 2026-11-28" below. The rest of that file stayed out of scope, as did everything else in the list above.
 - **Owner decisions taken during the work (2026-11-18):**
   - **046:** the diesel stoichiometric AFR is 14.5, fixed.
   - **054:** the simulator Air Density box is relabelled slug/ft³ and the second division by 32.174 is dropped. Like Dynamic Pressure, the label is the same in both unit systems.
@@ -320,6 +321,53 @@ Every expected value below is computed **independently of the engine**. The sour
   the whole-engine before/after page comparison (`main`'s engine changes contain no calculation code).
 - **Evidence file:** `docs/evidence/stage2-red-green-isolation.json` is unchanged. It records each repair commit against its
   parent from `b58e1f0`, which the merge does not alter.
+
+**Update of 2026-11-28: CR-01, obsolete formula overrides removed (owner-authorized).** The results above are kept as the
+record of 2026-11-19 and 2026-11-27.
+- **Finding (calculator registry audit, 2026-11-28):** the live site (`index.html`) injects `qa-math-corrections.js` into
+  the engine frame. Its first block, written on 2026-08-30/31 (`f3f2564`, `12431c7`) for the E1.1.0 engine, overwrote ten
+  formula-registry entries after the engine loaded: `bmep_from_torque`, `ride_frequency`, `natural_frequency`,
+  `lateral_acceleration`, `ackermann_angle`, `dynamic_pressure`, `otto_efficiency`, `fraction_simplify`,
+  `decimal_to_mixed_number` and `nmm_to_lbft`. F1.12.4 already supplies the corrected, unit-labelled formulas, so the
+  overrides no longer applied. On the live site:
+  - `lateral_acceleration` became 2.15× too low (mph treated as ft/s);
+  - `dynamic_pressure` became 69.2× too low (divided by 32.174 with ρ already in slug/ft³, and mph not converted);
+  - `ackermann_angle` and `otto_efficiency` expected an input their pages do not have;
+  - `nmm_to_lbft` showed "LB-IN" as its result label;
+  - all ten produced fingerprints that exist in no migration.
+
+  The on-screen results of the other nine were unchanged, because their pages compute in their own code. The override
+  changed their FORMULA box, the registry path and the fingerprint. Every other suite tests the engine page on its own,
+  so none of them saw this.
+- **Change (`610be84`):** lines 6–38 of `qa-math-corrections.js` removed (the two registry blocks, including two lines
+  that had no effect: `engine_air_density`, `dynamic_compression`). The stale comment that followed them was corrected
+  in `fe5f13e` (comment only).
+- **Preserved:** the render guard (every renderer still wrapped; a non-finite result is blanked; a throw is caught), the
+  disabled legacy block, the `__GH_QA_CORRECTIONS__` record object, and the units/interface layer. Checked on the live site
+  before and after the change, with identical results.
+- **No migration required:** removing the block returns all ten to their approved `0005_reference_seed.sql`
+  fingerprints: `fv1-395c3492`, `fv1-a6ebe77d`, `fv1-06c7d026`, `fv1-f96286fe`, `fv1-9cf285fb`, `fv1-4bedfdea`,
+  `fv1-8a80be54`, `fv1-80df3bac`, `fv1-7f9fa2f1`, `fv1-29d48a58`. No engine, registry, catalogue, fingerprint, baseline,
+  ledger or migration file changed. `ackermann_angle` keeps its open defect GH-DEF-052.
+- **Regression coverage:** `premium/tests/live-formula-parity.test.js` (`610be84`) loads the live `index.html` in its
+  normal script order, signed out and with the development Premium account. It checks four things:
+  - the registries and fingerprints equal the engine page's;
+  - the ten carry their seed fingerprints;
+  - every fingerprint names its latest `formula_versions` row;
+  - `ghSelfTest` matches the engine page.
+
+  It also checks that no script the live site loads assigns to a formula registry. Proof that it catches the problem:
+  63 checks, 0 failures on the fix; 34 failures on `abdbe03`; 13 failures on a mutant that hides a registry write from
+  the text scan. It is in `premium/tests/run-browser-tests.sh` (`610be84`) and in the fast gate
+  (`.github/workflows/calculator-tests.yml`, `de622b8`).
+- **Results on `fe5f13ef8c6f0d6ae1f75793be463a0c2f7fd0d7`:**
+  - GitHub fast gate (Actions run #33, pull request): passed.
+    - live formula parity: 63 checks, 0 failures;
+    - engine self-test: 735/736, the one failure the known GH-DEF-052 baseline;
+    - known-answer: 78 cases, 58 pass, the 20 failures exactly the known-open ledger.
+  - GitHub full browser regression (Actions run #34, manual, `full = true`, 23:02–00:57 UTC): passed, 53 of 53 suites,
+    including live formula parity.
+    - toggle sweep: 1 inconsistency, `density_altitude`, the known-open expected-rounding entry (GH-EXP-002).
 
 ## Limitations and open points (not changed here)
 
