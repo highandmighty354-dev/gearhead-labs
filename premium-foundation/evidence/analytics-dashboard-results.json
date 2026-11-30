@@ -28,6 +28,10 @@
     "pass": true
   },
   {
+    "name": "weekly and monthly totals add up the daily rows exactly; unique visitors \"Not available\", never 0; events tile from accepted total",
+    "pass": true
+  },
+  {
     "name": "empty live database: zeros and the \"no live visitor data yet\" notice, no errors",
     "pass": true
   },
