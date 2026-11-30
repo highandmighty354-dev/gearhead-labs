@@ -37,6 +37,7 @@ input[type=email]{width:100%;margin:10px 0}
 .oa-kpi .d.up{color:var(--up)}.oa-kpi .d.down{color:var(--down)}
 .oa-grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .oa-grid2>.oa-card{margin:0}
+.oa-grid2>*{min-width:0}   /* a wide table scrolls inside its own box instead of widening the page */
 @media (max-width:760px){.oa-grid2{grid-template-columns:1fr}.oa-bar{top:53px}}
 .oa-tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}

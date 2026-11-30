@@ -131,7 +131,7 @@ const addDays = (d, n) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t
     const s = await open();
     await s.page.waitForSelector('#overview .oa-kpi');
     const k = await s.page.locator('#overview .oa-kpi').evaluateAll(els => els.map(e => [e.querySelector('.l').textContent, e.querySelector('.v').textContent]));
-    eq(k, [['Visitors', '3'], ['Sessions', '4'], ['Page views', '5'], ['Engaged sessions', '2'], ['Avg engaged time / session', '7m 47s']], 'KPI tiles');
+    eq(k, [['Visitors', '3'], ['Sessions', '4'], ['Page views', '5'], ['Engaged sessions', '2'], ['Avg engaged time / session', '7m 47s'], ['Events recorded', '0']], 'KPI tiles');
     ok((await text(s.page, '#overview')).includes('no change') || (await text(s.page, '#overview')).includes('vs previous'), 'previous-period comparison shown');
     for (const id of ['overview', 'pages', 'traffic', 'calculators', 'engagement', 'funnel', 'revenue', 'health']) ok(await s.page.locator('#' + id).count(), 'section ' + id);
     const pages = await text(s.page, '#pages');
@@ -160,7 +160,7 @@ const addDays = (d, n) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t
     const t = nyToday();
     const last = () => s.env.rpc.filter(x => x.fn === 'analytics_dashboard').pop().args;
     eq(last(), { p_from: addDays(t, -29), p_to: t, p_env: 'live' }, 'default 30 days');
-    for (const [k, n] of [['7d', 7], ['90d', 90], ['12m', 365]]) {
+    for (const [k, n] of [['today', 1], ['7d', 7], ['90d', 90], ['12m', 365]]) {
       await s.page.click(`[data-preset="${k}"]`); await sleep(300);
       eq(last(), { p_from: addDays(t, 1 - n), p_to: t, p_env: 'live' }, k);
       eq(await s.page.getAttribute(`[data-preset="${k}"]`, 'aria-pressed'), 'true', k + ' pressed');
@@ -186,6 +186,26 @@ const addDays = (d, n) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t
     await s.ctx.close();
   });
 
+  await check('weekly and monthly totals add up the daily rows exactly; unique visitors "Not available", never 0; events tile from accepted total', async () => {
+    /* A report variant with known daily numbers across a week boundary (Mon 2026-10-26 / Mon 2026-11-02) and a month
+       boundary (October / November). Expected values are written out by hand, not computed by the code under test. */
+    const r = JSON.parse(JSON.stringify(FIX));
+    r.range = { ...r.range, from: '2026-10-29', to: '2026-11-04', previous_from: '2026-10-22', previous_to: '2026-10-28' };
+    r.trend = [['2026-10-29', 1, 1, 2], ['2026-10-30', 2, 2, 3], ['2026-10-31', 0, 0, 0], ['2026-11-01', 3, 4, 6], ['2026-11-02', 2, 3, 5],
+               ['2026-11-03', 4, 5, 8], ['2026-11-04', 0, 0, 0]].map(([day, visitors, sessions, page_views]) => ({ day, visitors, sessions, page_views }));
+    r.health = { ...r.health, totals: { accepted: 23, rejected: 2 }, by_day: [] };
+    const s = await open({ report: r });
+    await s.page.waitForSelector('[data-totals="week"]');
+    const rows = sel => s.page.locator(sel + ' tbody tr').evaluateAll(trs => trs.map(tr => [...tr.querySelectorAll('td')].map(td => td.textContent)));
+    eq(await rows('[data-totals="week"]'), [['2026-10-26', '4 of 7', '7', '11', 'Not available'], ['2026-11-02', '3 of 7', '8', '13', 'Not available']], 'weekly totals');
+    eq(await rows('[data-totals="month"]'), [['2026-10', '3 of 31', '3', '5', 'Not available'], ['2026-11', '4 of 30', '12', '19', 'Not available']], 'monthly totals');
+    const k = await s.page.locator('#overview .oa-kpi').evaluateAll(els => els.map(e => [e.querySelector('.l').textContent, e.querySelector('.v').textContent]));
+    eq(k[k.length - 1], ['Events recorded', '23'], 'events tile = accepted events in the period');
+    ok(/never as 0/.test(await text(s.page, '#overview')), 'the not-available rule is explained on the page');
+    eq(s.env.pageErrors, [], 'errors');
+    await s.ctx.close();
+  });
+
   await check('empty live database: zeros and the "no live visitor data yet" notice, no errors', async () => {
     const empty = JSON.parse(JSON.stringify(FIX));
     Object.keys(empty.kpis).forEach(k => { empty.kpis[k] = 0; empty.kpis_previous[k] = 0; });
@@ -194,6 +214,8 @@ const addDays = (d, n) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t
     empty.health = { ...empty.health, by_day: [], totals: {}, last_event_at: null, bot_sessions: 0 };
     const s = await open({ report: empty });
     await s.page.waitForSelector('[data-banner="no-live"]');
+    const wk = await s.page.locator('[data-totals="week"] tbody tr').evaluateAll(trs => trs.map(tr => [...tr.querySelectorAll('td')].map(td => td.textContent).slice(2)));
+    ok(wk.length > 0 && wk.every(c => c[0] === '0' && c[1] === '0' && c[2] === 'Not available'), 'empty: weekly totals are zeros, unique visitors not available (not 0)');
     eq(s.env.pageErrors, [], 'errors');
     await s.ctx.close();
   });

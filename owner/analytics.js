@@ -16,7 +16,22 @@
   var fmtDay = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
   var today = function () { return fmtDay.format(new Date()); };
   function addDays(d, n) { var t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
-  var PRESETS = { '7d': 7, '30d': 30, '90d': 90, '12m': 365 };
+  var PRESETS = { 'today': 1, '7d': 7, '30d': 30, '90d': 90, '12m': 365 };
+  /* Weekly / monthly totals are built from the report's own daily rows (r.trend): sessions and page views add up across
+     days; unique visitors do NOT (one person can visit on several days), so they are reported as not available. */
+  function weekStart(d) { var t = new Date(d + 'T12:00:00Z'); return addDays(d, -((t.getUTCDay() + 6) % 7)); }   // Monday
+  function buckets(trend, kind) {
+    var out = [], idx = {};
+    (trend || []).forEach(function (t) {
+      var day = String(t.day).slice(0, 10), key = kind === 'week' ? weekStart(day) : day.slice(0, 7);
+      var b = idx[key];
+      if (!b) { b = idx[key] = { key: key, days: 0, sessions: 0, page_views: 0 }; out.push(b); }
+      b.days += 1; b.sessions += +t.sessions || 0; b.page_views += +t.page_views || 0;
+    });
+    return out;
+  }
+  function bucketLength(b, kind) { return kind === 'week' ? 7 : new Date(Date.UTC(+b.key.slice(0, 4), +b.key.slice(5, 7), 0)).getUTCDate(); }
+  var NOT_AVAILABLE = 'Not available';
 
   /* ---------- catalogue: calculator names, labs, free/premium ---------- */
   var CAT = { byId: {}, free: [], loaded: false };
@@ -94,9 +109,13 @@
 
     out += card('overview', 'Overview', esc(r.range.from + ' to ' + r.range.to) + ' · compared with ' + esc(r.range.previous_from + ' to ' + r.range.previous_to) + ' · days in ' + esc(r.range.timezone),
       '<div class="oa-kpis">' + kpi('Visitors', k.visitors, p.visitors) + kpi('Sessions', k.sessions, p.sessions) + kpi('Page views', k.page_views, p.page_views) +
-      kpi('Engaged sessions', k.engaged_sessions, p.engaged_sessions) + kpi('Avg engaged time / session', k.avg_engaged_ms, p.avg_engaged_ms, dur) + '</div>' +
+      kpi('Engaged sessions', k.engaged_sessions, p.engaged_sessions) + kpi('Avg engaged time / session', k.avg_engaged_ms, p.avg_engaged_ms, dur) +
+      kpi('Events recorded', tot.accepted || 0) + '</div>' +
       '<h3>Visitors per day</h3>' + lineChart(r.trend, 'visitors', 'Visitors') +
-      '<details><summary class="oa-sub">Table</summary>' + table(['Day', 'Visitors', 'Sessions', 'Page views'], r.trend.map(function (t) { return [t.day, num(t.visitors), num(t.sessions), num(t.page_views)]; })) + '</details>');
+      '<details><summary class="oa-sub">Table</summary>' + table(['Day', 'Visitors', 'Sessions', 'Page views'], r.trend.map(function (t) { return [t.day, num(t.visitors), num(t.sessions), num(t.page_views)]; })) + '</details>' +
+      '<h3>Weekly and monthly totals</h3><p class="oa-sub">Sessions and page views add up across days. Unique visitors do not (one person can visit on several days), so weekly and monthly unique visitors are shown as “' + NOT_AVAILABLE + '”, never as 0. A week or month cut off by the selected period shows how many of its days are included.</p>' +
+      '<div class="oa-grid2"><div data-totals="week">' + table(['Week starting (Mon)', 'Days in period', 'Sessions', 'Page views', 'Unique visitors'], buckets(r.trend, 'week').map(function (b) { return [b.key, b.days + ' of ' + bucketLength(b, 'week'), num(b.sessions), num(b.page_views), NOT_AVAILABLE]; }), 'No days in range.') + '</div>' +
+      '<div data-totals="month">' + table(['Month', 'Days in period', 'Sessions', 'Page views', 'Unique visitors'], buckets(r.trend, 'month').map(function (b) { return [b.key, b.days + ' of ' + bucketLength(b, 'month'), num(b.sessions), num(b.page_views), NOT_AVAILABLE]; }), 'No days in range.') + '</div></div>');
 
     var pages = r.pages || [];
     var prow = function (x) { return [pageLabel(x.page), num(x.views), num(x.entrances), num(x.exits), pct(x.exits, x.views), x.leaves ? dur(x.engaged_ms / x.leaves) : '—']; };
@@ -167,7 +186,7 @@
   var sb, state = { preset: '30d', env: 'live', from: null, to: null };
   function controls() {
     return '<div class="oa-bar" role="toolbar" aria-label="Report period">' +
-      Object.keys(PRESETS).concat(['custom']).map(function (k) { return '<button class="oa-btn" data-preset="' + k + '" aria-pressed="' + (state.preset === k) + '">' + { '7d': '7 days', '30d': '30 days', '90d': '90 days', '12m': '12 months', custom: 'Custom' }[k] + '</button>'; }).join('') +
+      Object.keys(PRESETS).concat(['custom']).map(function (k) { return '<button class="oa-btn" data-preset="' + k + '" aria-pressed="' + (state.preset === k) + '">' + { 'today': 'Today', '7d': '7 days', '30d': '30 days', '90d': '90 days', '12m': '12 months', custom: 'Custom' }[k] + '</button>'; }).join('') +
       '<span class="oa-custom' + (state.preset === 'custom' ? ' on' : '') + '"><input type="date" id="oa-from" aria-label="From" value="' + esc(state.from || '') + '"><input type="date" id="oa-to" aria-label="To" value="' + esc(state.to || '') + '"><button class="oa-btn" data-apply>Apply</button></span>' +
       '<span class="oa-grow"></span><label class="oa-sub" style="margin:0">Data <select id="oa-env"><option value="live">Live</option><option value="test">Test</option><option value="dev">Dev</option></select></label>' +
       '<button class="oa-btn" data-refresh>Refresh</button></div>' +
