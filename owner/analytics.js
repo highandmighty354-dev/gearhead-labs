@@ -82,9 +82,9 @@
       return '<div class="oa-hbar" data-tip="' + esc(r.k + ': ' + (r.tip || num(r.v))) + '"><span class="k">' + esc(r.k) + '</span><span class="t"><span class="f" style="width:' + (100 * (+r.v || 0) / max).toFixed(1) + '%"></span></span><span class="val">' + esc(r.label || num(r.v)) + '</span></div>';
     }).join('') + '</div>';
   }
-  function table(cols, rows, empty) {
+  function table(cols, rows, empty, label) {   // label: the table's own heading, when two tables share columns
     if (!rows.length) return '<p class="oa-empty">' + (empty || 'No data in this period.') + '</p>';
-    return '<div class="oa-tablewrap"><table><thead><tr>' + cols.map(function (c) { return '<th scope="col">' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    return '<div class="oa-tablewrap" tabindex="0" role="region" aria-label="' + esc(label || 'Table: ' + cols.join(', ')) + '"><table><thead><tr>' + cols.map(function (c) { return '<th scope="col">' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
       rows.map(function (r) { return '<tr>' + r.map(function (v, i) { return '<td' + (i && (v === 0 || v === '0' || v === '—') ? ' class="n0"' : '') + '>' + esc(v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
   }
   function kpi(label, cur, prev, fmt) {
@@ -121,10 +121,10 @@
     var prow = function (x) { return [pageLabel(x.page), num(x.views), num(x.entrances), num(x.exits), pct(x.exits, x.views), x.leaves ? dur(x.engaged_ms / x.leaves) : '—']; };
     var cols = ['Page', 'Views', 'Landings', 'Exits', 'Exit rate', 'Avg engaged'];
     out += card('pages', 'Pages', 'Engaged time counts only while the tab is visible, focused and in use (capped at 30 minutes per view).',
-      '<h3>Most visited</h3>' + table(cols, pages.slice(0, 15).map(prow)) +
+      '<h3>Most visited</h3>' + table(cols, pages.slice(0, 15).map(prow), null, 'Most visited pages') +
       '<div class="oa-grid2"><div><h3>Top landing pages</h3>' + table(['Page', 'Landings'], pages.filter(function (x) { return x.entrances > 0; }).sort(function (a, b) { return b.entrances - a.entrances; }).slice(0, 10).map(function (x) { return [pageLabel(x.page), num(x.entrances)]; })) + '</div>' +
       '<div><h3>Top exit pages</h3>' + table(['Page', 'Exits', 'Exit rate'], pages.filter(function (x) { return x.exits > 0; }).sort(function (a, b) { return b.exits - a.exits; }).slice(0, 10).map(function (x) { return [pageLabel(x.page), num(x.exits), pct(x.exits, x.views)]; })) + '</div></div>' +
-      '<h3>Least visited (of pages with any visit)</h3>' + table(cols, pages.slice().reverse().slice(0, 10).map(prow)));
+      '<h3>Least visited (of pages with any visit)</h3>' + table(cols, pages.slice().reverse().slice(0, 10).map(prow), null, 'Least visited pages'));
 
     var ch = r.channels || [], CH = { organic: 'Organic search', direct: 'Direct / unknown', referral: 'Referral', social: 'Social', campaign: 'Campaign (UTM)', ai_assistant: 'AI assistants' };
     out += card('traffic', 'Traffic sources', 'Organic search is measured from the referring site (search engines send no keywords). Search Console holds the queries.',
@@ -141,9 +141,9 @@
     var zero = CAT.free.filter(function (id) { return !used[id]; });
     var gated = calcs.filter(function (c) { return c.premium_gate_views > 0; }).sort(function (a, b) { return b.premium_gate_views - a.premium_gate_views; });
     out += card('calculators', 'Calculators', 'Start = first input. Completion = a valid result still showing 2 seconds after the last input. Abandoned = started, no completion on that page view. Inputs are never recorded.',
-      '<h3>Most used (by starts)</h3>' + table(ccols, byStarts.slice(0, 15).map(crow)) +
+      '<h3>Most used (by starts)</h3>' + table(ccols, byStarts.slice(0, 15).map(crow), null, 'Most used calculators') +
       '<h3>LAB comparison</h3>' + hbars(Object.keys(labs).sort(function (a, b) { return labs[b].starts - labs[a].starts; }).map(function (l) { var o = labs[l]; return { k: LAB_NAMES[l] || l, v: o.starts, label: num(o.starts) + ' starts · ' + pct(o.completes, o.starts) + ' complete', tip: num(o.views) + ' views, ' + num(o.starts) + ' starts, ' + num(o.completes) + ' completions' }; })) +
-      '<h3>Least used (of calculators with any view)</h3>' + table(ccols, byStarts.slice().reverse().slice(0, 10).map(crow)) +
+      '<h3>Least used (of calculators with any view)</h3>' + table(ccols, byStarts.slice().reverse().slice(0, 10).map(crow), null, 'Least used calculators') +
       '<p class="oa-note">' + (CAT.loaded ? num(zero.length) + ' of ' + num(CAT.free.length) + ' free calculators had no views in this period' + (zero.length ? ' (for example: ' + esc(zero.slice(0, 6).map(function (id) { return pageLabel('calc:' + id); }).join(', ')) + ')' : '') + '.' : 'Catalogue unavailable: names shown as ids.') + '</p>' +
       (gated.length ? '<h3>Locked Premium calculators opened</h3>' + table(['Calculator', 'Times seen'], gated.slice(0, 10).map(function (c) { return [pageLabel('calc:' + c.calc_id), num(c.premium_gate_views)]; })) : ''));
 
@@ -209,7 +209,13 @@
       rep.removeAttribute('aria-busy');
       if (res.error) { rep.innerHTML = '<section class="oa-card" data-state="error"><p class="oa-err">' + esc(res.error.code === '42501' ? 'Not authorised.' : res.error.code === '22023' ? 'That period is not allowed (at most about 13 months).' : 'The report could not be loaded.') + '</p></section>'; return; }
       rep.innerHTML = render(res.data, state);
-    }).catch(function () { if (me === seq) rep.innerHTML = '<section class="oa-card" data-state="error"><p class="oa-err">The report could not be loaded (network).</p></section>'; });
+    }).catch(function () {
+      // supabase-js returns network failures as res.error (handled above); reaching here means something threw, for
+      // example a report this page cannot draw. Say so honestly, and clear the busy state for screen readers.
+      if (me !== seq) return;
+      rep.removeAttribute('aria-busy');
+      rep.innerHTML = '<section class="oa-card" data-state="error"><p class="oa-err">The report could not be shown. Try Refresh; if it persists, the report data may be malformed.</p></section>';
+    });
   }
   function dashboard() {
     main.innerHTML = controls();

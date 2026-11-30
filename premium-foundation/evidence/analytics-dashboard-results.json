@@ -32,6 +32,34 @@
     "pass": true
   },
   {
+    "name": "network failure: supabase-js returns it as an error result; a clear error, no figures, region no longer busy",
+    "pass": true
+  },
+  {
+    "name": "a report the page cannot draw (malformed): an honest error, not a network one; region no longer busy",
+    "pass": true
+  },
+  {
+    "name": "a period the database refuses (22023): the \"not allowed\" message, no figures",
+    "pass": true
+  },
+  {
+    "name": "sign-in request: never creates an account, and the link returns only to this page",
+    "pass": true
+  },
+  {
+    "name": "hostile text in the report is shown as text, never run as markup",
+    "pass": true
+  },
+  {
+    "name": "Refresh button: rolls up first (analytics_refresh), then reloads the report",
+    "pass": true
+  },
+  {
+    "name": "accessibility basics (from an axe-core audit): one level-one heading; every scrollable table is a uniquely labelled, keyboard-focusable region",
+    "pass": true
+  },
+  {
     "name": "empty live database: zeros and the \"no live visitor data yet\" notice, no errors",
     "pass": true
   },

@@ -64,10 +64,10 @@ const addDays = (d, n) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t
   const browser = await playwright.chromium.launch();
 
   /* owner: true | false | 'error';  signedIn;  report: what analytics_dashboard returns (or {error}) */
-  async function open({ signedIn = true, owner = true, report = FIX, viewport = { width: 1280, height: 900 } } = {}) {
+  async function open({ signedIn = true, owner = true, report = FIX, viewport = { width: 1280, height: 900 }, abortDashboard = false } = {}) {
     const ctx = await browser.newContext({ viewport });
     const page = await ctx.newPage();
-    const env = { rpc: [], pageErrors: [], other: [] };
+    const env = { rpc: [], pageErrors: [], other: [], otp: [] };
     page.on('pageerror', e => env.pageErrors.push(e.message));
     if (signedIn) await page.addInitScript(([key, s]) => localStorage.setItem(key, s), [`sb-${REF}-auth-token`,
       JSON.stringify({ access_token: JWT, token_type: 'bearer', expires_in: 3600, expires_at: 4102444800, refresh_token: 'synthetic', user: { ...USER, aud: 'authenticated', role: 'authenticated' } })]);
@@ -77,12 +77,17 @@ const addDays = (d, n) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t
       const req = r.request(), u = new URL(req.url());
       if (req.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
       const m = /\/rest\/v1\/rpc\/(\w+)$/.exec(u.pathname);
+      if (u.pathname === '/auth/v1/otp' && req.method() === 'POST') {   // the sign-in link request: recorded, answered as sent
+        env.otp.push({ query: Object.fromEntries(u.searchParams), body: JSON.parse(req.postData() || '{}') });
+        return r.fulfill({ status: 200, headers: { ...CORS, 'content-type': 'application/json' }, body: '{}' });
+      }
       if (!m) { env.other.push(req.method() + ' ' + u.pathname); return r.fulfill({ status: 404, headers: CORS, body: '{}' }); }
       const fn = m[1], args = JSON.parse(req.postData() || '{}'); env.rpc.push({ fn, args });
       const json = (status, body) => r.fulfill({ status, headers: { ...CORS, 'content-type': 'application/json' }, body: JSON.stringify(body) });
       if (fn === 'analytics_is_owner') return owner === 'error' ? json(404, { code: 'PGRST202', message: 'not found' }) : json(200, owner === true);
       if (fn === 'analytics_refresh') return owner === true ? r.fulfill({ status: 204, headers: CORS }) : json(403, { code: '42501', message: 'ANALYTICS_NOT_AUTHORISED' });
       if (fn === 'analytics_dashboard') {
+        if (abortDashboard) return r.abort('failed');   // the network fails
         if (owner !== true) return json(403, { code: '42501', message: 'ANALYTICS_NOT_AUTHORISED' });
         if (report.error) return json(400, report.error);
         return json(200, report);
@@ -203,6 +208,90 @@ const addDays = (d, n) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t
     eq(k[k.length - 1], ['Events recorded', '23'], 'events tile = accepted events in the period');
     ok(/never as 0/.test(await text(s.page, '#overview')), 'the not-available rule is explained on the page');
     eq(s.env.pageErrors, [], 'errors');
+    await s.ctx.close();
+  });
+
+  await check('network failure: supabase-js returns it as an error result; a clear error, no figures, region no longer busy', async () => {
+    const s = await open({ abortDashboard: true });
+    await s.page.waitForSelector('#oa-report [data-state="error"]');
+    ok((await text(s.page, '#oa-report')).includes('The report could not be loaded.'), 'error message');
+    eq(await s.page.locator('#overview').count(), 0, 'no report rendered');
+    eq(await s.page.getAttribute('#oa-report', 'aria-busy'), null, 'aria-busy cleared after the failure');
+    eq(s.env.pageErrors, [], 'errors');
+    await s.ctx.close();
+  });
+
+  await check('a report the page cannot draw (malformed): an honest error, not a network one; region no longer busy', async () => {
+    const bad = JSON.parse(JSON.stringify(FIX)); delete bad.kpis;          // drawing throws
+    const s = await open({ report: bad });
+    await s.page.waitForSelector('#oa-report [data-state="error"]');
+    const t = await text(s.page, '#oa-report');
+    ok(t.includes('could not be shown') && !/network/i.test(t), 'says the report could not be shown, does not blame the network: ' + JSON.stringify(t));
+    eq(await s.page.getAttribute('#oa-report', 'aria-busy'), null, 'aria-busy cleared after the failure');
+    await s.ctx.close();
+  });
+
+  await check('a period the database refuses (22023): the "not allowed" message, no figures', async () => {
+    const s = await open({ report: { error: { code: '22023', message: 'ANALYTICS_BAD_RANGE' } } });
+    await s.page.waitForSelector('#oa-report [data-state="error"]');
+    ok((await text(s.page, '#oa-report')).includes('That period is not allowed'), 'range message');
+    ok(!(await text(s.page, '#oa-report')).includes('ANALYTICS_BAD_RANGE'), 'the database message itself is not shown');
+    eq(await s.page.locator('#overview').count(), 0, 'no report rendered');
+    await s.ctx.close();
+  });
+
+  await check('sign-in request: never creates an account, and the link returns only to this page', async () => {
+    const s = await open({ signedIn: false });
+    await s.page.waitForSelector('#oa-signin');
+    await s.page.fill('#oa-signin input[name="email"]', 'owner@example.test');
+    await s.page.click('#oa-signin button[type="submit"]');
+    await s.page.waitForFunction(() => /Check your email/.test(document.getElementById('oa-signin-msg').textContent));
+    eq(s.env.otp.length, 1, 'one sign-in request');
+    eq(s.env.otp[0].body.email, 'owner@example.test', 'email sent');
+    eq(s.env.otp[0].body.create_user, false, 'create_user is false: the page never creates accounts');
+    eq(s.env.otp[0].query.redirect_to, BASE, 'redirect_to is exactly this page (origin + path, no query)');
+    eq(s.env.rpc, [], 'no report or owner request while signed out');
+    await s.ctx.close();
+  });
+
+  await check('hostile text in the report is shown as text, never run as markup', async () => {
+    const r = JSON.parse(JSON.stringify(FIX)), bad = '<img src=x onerror="window.__oaXss=1">';
+    r.pages = [{ ...r.pages[0], page: bad }].concat(r.pages.slice(1));
+    r.referrers = [{ host: '<script>window.__oaXss=2</script>', sessions: 3 }];
+    r.campaigns = [{ source: '"><svg onload="window.__oaXss=3">', medium: 'm', campaign: 'c', sessions: 1, engaged: 1 }];
+    r.calculators = [{ ...(r.calculators[0] || {}), calc_id: '<b onmouseover="window.__oaXss=4">x</b>', views: 1, starts: 1, completes: 0, abandons: 0, ms_to_complete: 0, premium_gate_views: 0 }];
+    r.health = { ...r.health, by_day: [{ day: r.range.to, outcome: 'rejected', reason: '<i onclick="window.__oaXss=5">r</i>', n: 1 }], totals: { rejected: 1 } };
+    const s = await open({ report: r });
+    await s.page.waitForSelector('#overview .oa-kpi');
+    await s.page.hover('#traffic'); await s.page.hover('#calculators');
+    eq(await s.page.evaluate(() => window.__oaXss), undefined, 'no injected script ran');
+    eq(await s.page.locator('#oa-report img, #oa-report script, #oa-report b[onmouseover], #oa-report i[onclick], #oa-report svg[onload]').count(), 0, 'no injected element exists');
+    const all = await s.page.locator('#oa-report').evaluate(e => e.textContent);
+    ok(all.includes('<img src=x') && all.includes('<script>') && all.includes('onmouseover'), 'the hostile strings appear as plain text');
+    eq(s.env.pageErrors, [], 'errors');
+    await s.ctx.close();
+  });
+
+  await check('Refresh button: rolls up first (analytics_refresh), then reloads the report', async () => {
+    const s = await open();
+    await s.page.waitForSelector('#overview .oa-kpi');
+    const n0 = s.env.rpc.length;
+    await s.page.click('[data-refresh]'); await sleep(400);
+    eq(s.env.rpc.slice(n0).map(x => x.fn), ['analytics_refresh', 'analytics_dashboard'], 'refresh, then report');
+    await s.ctx.close();
+  });
+
+  await check('accessibility basics (from an axe-core audit): one level-one heading; every scrollable table is a uniquely labelled, keyboard-focusable region', async () => {
+    const s = await open({ viewport: { width: 390, height: 844 } });
+    await s.page.waitForSelector('#health .oa-kpi');
+    eq(await s.page.locator('h1').count(), 1, 'exactly one h1');
+    const wraps = await s.page.locator('.oa-tablewrap').evaluateAll(els => els.map(e => [e.getAttribute('tabindex'), e.getAttribute('role'), !!e.getAttribute('aria-label')]));
+    ok(wraps.length >= 7, 'tables present: ' + wraps.length);
+    ok(wraps.every(w => w[0] === '0' && w[1] === 'region' && w[2]), 'every table box: tabindex 0, role region, aria-label');
+    const labels = await s.page.locator('.oa-tablewrap').evaluateAll(els => els.map(e => e.getAttribute('aria-label')));
+    eq(new Set(labels).size, labels.length, 'every table region has its own label: ' + JSON.stringify(labels.filter((l, i) => labels.indexOf(l) !== i)));
+    await s.page.locator('[data-totals="week"] .oa-tablewrap').focus();
+    eq(await s.page.evaluate(() => document.activeElement.closest('[data-totals]') && document.activeElement.closest('[data-totals]').dataset.totals), 'week', 'a table box takes keyboard focus');
     await s.ctx.close();
   });
 
