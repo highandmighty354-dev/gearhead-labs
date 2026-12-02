@@ -83,6 +83,9 @@ jobs:
       - name: Unit factors against exact SI definitions
         run: node premium/tests/unit-factors.test.js
 
+      - name: Live formula parity (index.html injection and engine registry fingerprints)
+        run: node premium/tests/live-formula-parity.test.js
+
       - name: Legacy fixes against independent physics
         run: node premium/tests/legacy-fixes.test.js
 

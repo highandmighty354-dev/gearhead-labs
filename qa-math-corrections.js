@@ -3,43 +3,10 @@
 (function(){
   'use strict';
   try {
-    if (typeof GH_E1_FORMULAS === 'object') {
-      if (GH_E1_FORMULAS.bmep_from_torque) GH_E1_FORMULAS.bmep_from_torque.expr='(T*48*Math.PI)/(V)';
-      if (GH_E1_FORMULAS.ride_frequency) GH_E1_FORMULAS.ride_frequency.expr='Math.sqrt(k*386.0886/m)/(2*Math.PI)';
-      if (GH_E1_FORMULAS.natural_frequency) GH_E1_FORMULAS.natural_frequency.expr='Math.sqrt(k*386.0886/m)/(2*Math.PI)';
-      if (GH_E1_FORMULAS.lateral_acceleration) { GH_E1_FORMULAS.lateral_acceleration.expr='v*v/(32.174*r)'; GH_E1_FORMULAS.lateral_acceleration.post='result'; }
-      if (GH_E1_FORMULAS.ackermann_angle) {
-        GH_E1_FORMULAS.ackermann_angle.labels=['Wheelbase','Turn Radius','Track Width'];
-        GH_E1_FORMULAS.ackermann_angle.vars=['l','r','t'];
-        GH_E1_FORMULAS.ackermann_angle.expr='Math.atan(l/(r-t/2))*180/Math.PI';
-      }
-      if (GH_E1_FORMULAS.dynamic_pressure) GH_E1_FORMULAS.dynamic_pressure.expr='0.5*rho*v*v/32.174';
-      if (GH_E1_FORMULAS.engine_air_density) GH_E1_FORMULAS.engine_air_density.expr='(P*144)/(53.35*T)';
-      if (GH_E1_FORMULAS.dynamic_compression) {
-        GH_E1_FORMULAS.dynamic_compression.labels=['Bore','Stroke','Connecting Rod Length','Static Compression Ratio','Intake Closing Angle (ABDC)'];
-        GH_E1_FORMULAS.dynamic_compression.vars=['b','s','l','cr','ica'];
-        GH_E1_FORMULAS.dynamic_compression.expr='( (Math.PI/4*b*b*(s/2*(1-Math.cos((180+ica)*Math.PI/180))+l-Math.sqrt(l*l-(s/2*Math.sin((180+ica)*Math.PI/180))**2))) + (Math.PI/4*b*b*s)/(cr-1) ) / ((Math.PI/4*b*b*s)/(cr-1))';
-      }
-      if (GH_E1_FORMULAS.otto_efficiency) {
-        GH_E1_FORMULAS.otto_efficiency.labels=['Compression Ratio','Specific Heat Ratio (γ)'];
-        GH_E1_FORMULAS.otto_efficiency.vars=['r','gamma'];
-        GH_E1_FORMULAS.otto_efficiency.expr='1-1/(r**(gamma-1))';
-        GH_E1_FORMULAS.otto_efficiency.out='Otto Cycle Thermal Efficiency';
-        GH_E1_FORMULAS.otto_efficiency.unit='%';
-        GH_E1_FORMULAS.otto_efficiency.post='result*100';
-      }
-    }
-    if (typeof GH_E101_FORMULAS === 'object') {
-      if (GH_E101_FORMULAS.fraction_simplify) GH_E101_FORMULAS.fraction_simplify.expr='n/d';
-      if (GH_E101_FORMULAS.decimal_to_mixed_number) GH_E101_FORMULAS.decimal_to_mixed_number.expr='x';
-      if (GH_E101_FORMULAS.nmm_to_lbft) {
-        GH_E101_FORMULAS.nmm_to_lbft.out='lb-in'; GH_E101_FORMULAS.nmm_to_lbft.unit='lb-in'; GH_E101_FORMULAS.nmm_to_lbft.expr='x*8.85074579';
-      }
-    }
     /* Legacy V1.1.0 overrides (lab remap, generic E1/E1.0.1 renderers, otto/cog/master-cylinder
        renderers, render-safety wrapper). F1.12.3 ships its own lab mapping and newer dedicated
        renderers for all of these; applying them on F1.12.3 regressed 26 live calculators, so they
-       stay disabled. The formula corrections above still apply. */
+       stay disabled. The obsolete formula overrides were removed; F1.12.4 supplies the corrected formulas. */
     const APPLY_LEGACY_OVERRIDES=false;
     if (APPLY_LEGACY_OVERRIDES && typeof ghLabForCalc==='function') {
       const originalTowing=new Set(['tongue_weight','gcwr_payload','trailer_sway','brake_controller_gain','towing_squat','trailer_tire_load']);
