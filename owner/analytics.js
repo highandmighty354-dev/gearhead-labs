@@ -16,7 +16,22 @@
   var fmtDay = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
   var today = function () { return fmtDay.format(new Date()); };
   function addDays(d, n) { var t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
-  var PRESETS = { '7d': 7, '30d': 30, '90d': 90, '12m': 365 };
+  var PRESETS = { 'today': 1, '7d': 7, '30d': 30, '90d': 90, '12m': 365 };
+  /* Weekly / monthly totals are built from the report's own daily rows (r.trend): sessions and page views add up across
+     days; unique visitors do NOT (one person can visit on several days), so they are reported as not available. */
+  function weekStart(d) { var t = new Date(d + 'T12:00:00Z'); return addDays(d, -((t.getUTCDay() + 6) % 7)); }   // Monday
+  function buckets(trend, kind) {
+    var out = [], idx = {};
+    (trend || []).forEach(function (t) {
+      var day = String(t.day).slice(0, 10), key = kind === 'week' ? weekStart(day) : day.slice(0, 7);
+      var b = idx[key];
+      if (!b) { b = idx[key] = { key: key, days: 0, sessions: 0, page_views: 0 }; out.push(b); }
+      b.days += 1; b.sessions += +t.sessions || 0; b.page_views += +t.page_views || 0;
+    });
+    return out;
+  }
+  function bucketLength(b, kind) { return kind === 'week' ? 7 : new Date(Date.UTC(+b.key.slice(0, 4), +b.key.slice(5, 7), 0)).getUTCDate(); }
+  var NOT_AVAILABLE = 'Not available';
 
   /* ---------- catalogue: calculator names, labs, free/premium ---------- */
   var CAT = { byId: {}, free: [], loaded: false };
@@ -67,9 +82,9 @@
       return '<div class="oa-hbar" data-tip="' + esc(r.k + ': ' + (r.tip || num(r.v))) + '"><span class="k">' + esc(r.k) + '</span><span class="t"><span class="f" style="width:' + (100 * (+r.v || 0) / max).toFixed(1) + '%"></span></span><span class="val">' + esc(r.label || num(r.v)) + '</span></div>';
     }).join('') + '</div>';
   }
-  function table(cols, rows, empty) {
+  function table(cols, rows, empty, label) {   // label: the table's own heading, when two tables share columns
     if (!rows.length) return '<p class="oa-empty">' + (empty || 'No data in this period.') + '</p>';
-    return '<div class="oa-tablewrap"><table><thead><tr>' + cols.map(function (c) { return '<th scope="col">' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    return '<div class="oa-tablewrap" tabindex="0" role="region" aria-label="' + esc(label || 'Table: ' + cols.join(', ')) + '"><table><thead><tr>' + cols.map(function (c) { return '<th scope="col">' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
       rows.map(function (r) { return '<tr>' + r.map(function (v, i) { return '<td' + (i && (v === 0 || v === '0' || v === '—') ? ' class="n0"' : '') + '>' + esc(v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
   }
   function kpi(label, cur, prev, fmt) {
@@ -94,18 +109,22 @@
 
     out += card('overview', 'Overview', esc(r.range.from + ' to ' + r.range.to) + ' · compared with ' + esc(r.range.previous_from + ' to ' + r.range.previous_to) + ' · days in ' + esc(r.range.timezone),
       '<div class="oa-kpis">' + kpi('Visitors', k.visitors, p.visitors) + kpi('Sessions', k.sessions, p.sessions) + kpi('Page views', k.page_views, p.page_views) +
-      kpi('Engaged sessions', k.engaged_sessions, p.engaged_sessions) + kpi('Avg engaged time / session', k.avg_engaged_ms, p.avg_engaged_ms, dur) + '</div>' +
+      kpi('Engaged sessions', k.engaged_sessions, p.engaged_sessions) + kpi('Avg engaged time / session', k.avg_engaged_ms, p.avg_engaged_ms, dur) +
+      kpi('Events recorded', tot.accepted || 0) + '</div>' +
       '<h3>Visitors per day</h3>' + lineChart(r.trend, 'visitors', 'Visitors') +
-      '<details><summary class="oa-sub">Table</summary>' + table(['Day', 'Visitors', 'Sessions', 'Page views'], r.trend.map(function (t) { return [t.day, num(t.visitors), num(t.sessions), num(t.page_views)]; })) + '</details>');
+      '<details><summary class="oa-sub">Table</summary>' + table(['Day', 'Visitors', 'Sessions', 'Page views'], r.trend.map(function (t) { return [t.day, num(t.visitors), num(t.sessions), num(t.page_views)]; })) + '</details>' +
+      '<h3>Weekly and monthly totals</h3><p class="oa-sub">Sessions and page views add up across days. Unique visitors do not (one person can visit on several days), so weekly and monthly unique visitors are shown as “' + NOT_AVAILABLE + '”, never as 0. A week or month cut off by the selected period shows how many of its days are included.</p>' +
+      '<div class="oa-grid2"><div data-totals="week">' + table(['Week starting (Mon)', 'Days in period', 'Sessions', 'Page views', 'Unique visitors'], buckets(r.trend, 'week').map(function (b) { return [b.key, b.days + ' of ' + bucketLength(b, 'week'), num(b.sessions), num(b.page_views), NOT_AVAILABLE]; }), 'No days in range.') + '</div>' +
+      '<div data-totals="month">' + table(['Month', 'Days in period', 'Sessions', 'Page views', 'Unique visitors'], buckets(r.trend, 'month').map(function (b) { return [b.key, b.days + ' of ' + bucketLength(b, 'month'), num(b.sessions), num(b.page_views), NOT_AVAILABLE]; }), 'No days in range.') + '</div></div>');
 
     var pages = r.pages || [];
     var prow = function (x) { return [pageLabel(x.page), num(x.views), num(x.entrances), num(x.exits), pct(x.exits, x.views), x.leaves ? dur(x.engaged_ms / x.leaves) : '—']; };
     var cols = ['Page', 'Views', 'Landings', 'Exits', 'Exit rate', 'Avg engaged'];
     out += card('pages', 'Pages', 'Engaged time counts only while the tab is visible, focused and in use (capped at 30 minutes per view).',
-      '<h3>Most visited</h3>' + table(cols, pages.slice(0, 15).map(prow)) +
+      '<h3>Most visited</h3>' + table(cols, pages.slice(0, 15).map(prow), null, 'Most visited pages') +
       '<div class="oa-grid2"><div><h3>Top landing pages</h3>' + table(['Page', 'Landings'], pages.filter(function (x) { return x.entrances > 0; }).sort(function (a, b) { return b.entrances - a.entrances; }).slice(0, 10).map(function (x) { return [pageLabel(x.page), num(x.entrances)]; })) + '</div>' +
       '<div><h3>Top exit pages</h3>' + table(['Page', 'Exits', 'Exit rate'], pages.filter(function (x) { return x.exits > 0; }).sort(function (a, b) { return b.exits - a.exits; }).slice(0, 10).map(function (x) { return [pageLabel(x.page), num(x.exits), pct(x.exits, x.views)]; })) + '</div></div>' +
-      '<h3>Least visited (of pages with any visit)</h3>' + table(cols, pages.slice().reverse().slice(0, 10).map(prow)));
+      '<h3>Least visited (of pages with any visit)</h3>' + table(cols, pages.slice().reverse().slice(0, 10).map(prow), null, 'Least visited pages'));
 
     var ch = r.channels || [], CH = { organic: 'Organic search', direct: 'Direct / unknown', referral: 'Referral', social: 'Social', campaign: 'Campaign (UTM)', ai_assistant: 'AI assistants' };
     out += card('traffic', 'Traffic sources', 'Organic search is measured from the referring site (search engines send no keywords). Search Console holds the queries.',
@@ -122,9 +141,9 @@
     var zero = CAT.free.filter(function (id) { return !used[id]; });
     var gated = calcs.filter(function (c) { return c.premium_gate_views > 0; }).sort(function (a, b) { return b.premium_gate_views - a.premium_gate_views; });
     out += card('calculators', 'Calculators', 'Start = first input. Completion = a valid result still showing 2 seconds after the last input. Abandoned = started, no completion on that page view. Inputs are never recorded.',
-      '<h3>Most used (by starts)</h3>' + table(ccols, byStarts.slice(0, 15).map(crow)) +
+      '<h3>Most used (by starts)</h3>' + table(ccols, byStarts.slice(0, 15).map(crow), null, 'Most used calculators') +
       '<h3>LAB comparison</h3>' + hbars(Object.keys(labs).sort(function (a, b) { return labs[b].starts - labs[a].starts; }).map(function (l) { var o = labs[l]; return { k: LAB_NAMES[l] || l, v: o.starts, label: num(o.starts) + ' starts · ' + pct(o.completes, o.starts) + ' complete', tip: num(o.views) + ' views, ' + num(o.starts) + ' starts, ' + num(o.completes) + ' completions' }; })) +
-      '<h3>Least used (of calculators with any view)</h3>' + table(ccols, byStarts.slice().reverse().slice(0, 10).map(crow)) +
+      '<h3>Least used (of calculators with any view)</h3>' + table(ccols, byStarts.slice().reverse().slice(0, 10).map(crow), null, 'Least used calculators') +
       '<p class="oa-note">' + (CAT.loaded ? num(zero.length) + ' of ' + num(CAT.free.length) + ' free calculators had no views in this period' + (zero.length ? ' (for example: ' + esc(zero.slice(0, 6).map(function (id) { return pageLabel('calc:' + id); }).join(', ')) + ')' : '') + '.' : 'Catalogue unavailable: names shown as ids.') + '</p>' +
       (gated.length ? '<h3>Locked Premium calculators opened</h3>' + table(['Calculator', 'Times seen'], gated.slice(0, 10).map(function (c) { return [pageLabel('calc:' + c.calc_id), num(c.premium_gate_views)]; })) : ''));
 
@@ -167,7 +186,7 @@
   var sb, state = { preset: '30d', env: 'live', from: null, to: null };
   function controls() {
     return '<div class="oa-bar" role="toolbar" aria-label="Report period">' +
-      Object.keys(PRESETS).concat(['custom']).map(function (k) { return '<button class="oa-btn" data-preset="' + k + '" aria-pressed="' + (state.preset === k) + '">' + { '7d': '7 days', '30d': '30 days', '90d': '90 days', '12m': '12 months', custom: 'Custom' }[k] + '</button>'; }).join('') +
+      Object.keys(PRESETS).concat(['custom']).map(function (k) { return '<button class="oa-btn" data-preset="' + k + '" aria-pressed="' + (state.preset === k) + '">' + { 'today': 'Today', '7d': '7 days', '30d': '30 days', '90d': '90 days', '12m': '12 months', custom: 'Custom' }[k] + '</button>'; }).join('') +
       '<span class="oa-custom' + (state.preset === 'custom' ? ' on' : '') + '"><input type="date" id="oa-from" aria-label="From" value="' + esc(state.from || '') + '"><input type="date" id="oa-to" aria-label="To" value="' + esc(state.to || '') + '"><button class="oa-btn" data-apply>Apply</button></span>' +
       '<span class="oa-grow"></span><label class="oa-sub" style="margin:0">Data <select id="oa-env"><option value="live">Live</option><option value="test">Test</option><option value="dev">Dev</option></select></label>' +
       '<button class="oa-btn" data-refresh>Refresh</button></div>' +
@@ -190,7 +209,13 @@
       rep.removeAttribute('aria-busy');
       if (res.error) { rep.innerHTML = '<section class="oa-card" data-state="error"><p class="oa-err">' + esc(res.error.code === '42501' ? 'Not authorised.' : res.error.code === '22023' ? 'That period is not allowed (at most about 13 months).' : 'The report could not be loaded.') + '</p></section>'; return; }
       rep.innerHTML = render(res.data, state);
-    }).catch(function () { if (me === seq) rep.innerHTML = '<section class="oa-card" data-state="error"><p class="oa-err">The report could not be loaded (network).</p></section>'; });
+    }).catch(function () {
+      // supabase-js returns network failures as res.error (handled above); reaching here means something threw, for
+      // example a report this page cannot draw. Say so honestly, and clear the busy state for screen readers.
+      if (me !== seq) return;
+      rep.removeAttribute('aria-busy');
+      rep.innerHTML = '<section class="oa-card" data-state="error"><p class="oa-err">The report could not be shown. Try Refresh; if it persists, the report data may be malformed.</p></section>';
+    });
   }
   function dashboard() {
     main.innerHTML = controls();
