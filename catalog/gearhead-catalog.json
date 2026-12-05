@@ -4,7 +4,7 @@
   "generated_from": {
     "page": {
       "file": "F1_12_4_Gearhead_Labs_Automotive_Math_Encyclopedia_Universal_batch9_1.html",
-      "sha256": "189c34aebbef8d76bf090a5a71e9d7c38a8bbad9f6a5de7cd8823314f3a2ced5"
+      "sha256": "784797c8ddd261cf353d59c03ae43aab27caf38b415ca1c19d267d3a336c6d3d"
     },
     "seed": {
       "file": "supabase/migrations/0005_reference_seed.sql",
@@ -29,6 +29,10 @@
     "formula_versions_0410": {
       "file": "supabase/migrations/0410_formula_versions_stage2_calculator_repairs.sql",
       "sha256": "355c0c137a94b9683e9f9b31af381361716f1f4017a0513a6dcae6bbf890905e"
+    },
+    "formula_versions_0411": {
+      "file": "supabase/migrations/0411_formula_versions_gh_def_051_bolt_pattern.sql",
+      "sha256": "26a035236d34147b9dd1b8658bf16095ed3f8d6da49a3fe68ebe3bd2b5db7538"
     }
   },
   "counts": {
@@ -953,7 +957,7 @@
     {"id":"bending_stress","name":"Bending Stress","category":"UNIVERSAL / MATERIALS & STRUCTURES","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-2fd80029","registry":"GH_E1_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"bmep","name":"BMEP Calculator","category":"PERFORMANCE","lab":"gasoline","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-61847bb8","registry":"GH_LEGACY_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"bmep_from_torque","name":"BMEP from Torque","category":"GASOLINE / ENGINE THERMODYNAMICS","lab":"gasoline","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-395c3492","registry":"GH_E1_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
-    {"id":"bolt_pattern","name":"Bolt Pattern (PCD)","category":"SUSPENSION, TIRES & GEOMETRY","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-c7d41fe1","registry":"GH_LEGACY_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
+    {"id":"bolt_pattern","name":"Bolt Pattern (PCD)","category":"SUSPENSION, TIRES & GEOMETRY","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-b346752d","registry":"GH_LEGACY_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"bolt_stretch","name":"Bolt Stretch / Clamp Load","category":"SHOP & MACHINING","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-8e827c77","registry":"GH_E1_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"bolt_torque_spec","name":"Bolt Torque Spec by Grade","category":"SHOP & MACHINING","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-25b1f973","registry":"GH_LEGACY_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"boost_cr","name":"Boost Compression Ratio","category":"ENGINE","lab":"gasoline","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-fdb61df9","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
