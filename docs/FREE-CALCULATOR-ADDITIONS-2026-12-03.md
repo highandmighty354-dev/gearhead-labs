@@ -47,6 +47,15 @@ Updated: `catalog/check-catalog.js` (FREE_BASELINE), the workflow step name, `pr
 engine), `premium/tests/browser-smoke.js`, `premium/tests/search-authority.test.js`, `premium/tests/analytics-client.test.js`, and the
 current-count lines of three docs. Catalogue and encyclopedia regenerated.
 
+## Page design (2026-12-05 revision, after owner review)
+
+- Both calculators carry a display-only `display` on their registry rows (renderer support added in #35): clean symbols (W, ET₈; D, n,
+  k, θ₀) and the general per-hole formula Xₖ, Yₖ instead of hole 1 only. The engine and its outputs are unchanged.
+- Bolt Circle Layout: 340 px diagram with X/Y axes inside the circle, numbered holes (hole 1 highlighted), the hole-to-hole spacing
+  dimensioned between holes 1 and 2; restyled coordinate table; "Copy coordinates (CSV)" button.
+- Related tools pinned: Bolt Circle Layout ↔ Bolt Pattern plus drill, tap, thread and bolt tools; HP from 1/8 Mile → the 1/8-to-1/4
+  converter, HP from 1/4 Mile, 1/4 Mile ET & MPH Prediction.
+
 ## Verification (local)
 
 Every fast-gate step passes (engine self-test 744/745, the one known ackermann_angle baseline; 4 new self-test rows pass), plus
