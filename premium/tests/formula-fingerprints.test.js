@@ -56,7 +56,15 @@ const VERSIONED = {
 
   let failures = 0; const lines = [], fail = m => { failures++; lines.push('  FAIL ' + m); };
   if (rows.length !== 577) fail(`the seed lists ${rows.length} formula versions, expected 577`);
+  /* Retired calculators (catalog/check-catalog.js RETIRED): taken off the site on an owner decision; their seed row is history, so
+     the engine must NOT describe them any more. */
+  const RETIRED = { insurance_estimator: '2026-12-05 owner decision' };
+  for (const id of Object.keys(RETIRED)) {
+    if (!rows.some(r => r.id === id)) fail(`retired ${id}: no longer in the seed (seed rows are never deleted)`);
+    else if (got[id] && !got[id].error) fail(`retired ${id}: the engine still describes it`);
+  }
   for (const r of rows) {
+    if (r.id in RETIRED) continue;
     const g = got[r.id], v = VERSIONED[r.id];
     if (!g || g.error) { fail(`${r.id}: the engine does not describe it${g && g.error ? ' (' + g.error + ')' : ''}`); continue; }
     if (g.registry !== r.registry) fail(`${r.id}: registry ${g.registry}, the seed says ${r.registry}`);
@@ -82,6 +90,6 @@ const VERSIONED = {
   if (pageErrors.length) { failures++; lines.push('PAGE ERRORS:\n' + pageErrors.slice(0, 5).join('\n')); }
   if (lines.length) console.log(lines.join('\n'));
   const same = rows.filter(r => got[r.id] && got[r.id].version === r.version).length;
-  console.log(`\nformula-fingerprint tests: ${rows.length} seed formulas checked: ${same} identical to the production seed, ${Object.keys(VERSIONED).length} recorded as corrected; ${failures} failure(s)`);
+  console.log(`\nformula-fingerprint tests: ${rows.length} seed formulas checked (${Object.keys(RETIRED).length} retired): ${same} identical to the production seed, ${Object.keys(VERSIONED).length} recorded as corrected; ${failures} failure(s)`);
   process.exit(failures ? 1 : 0);
 })();

@@ -4,7 +4,7 @@
   "generated_from": {
     "page": {
       "file": "F1_12_4_Gearhead_Labs_Automotive_Math_Encyclopedia_Universal_batch9_1.html",
-      "sha256": "3c651d64b2fe29476436e3461c2e6a1b8842ec786811c2aa552b18b18bd003a7"
+      "sha256": "62c7e13f303d83060ce9349bf8e7031d26b8cce7022492650022bae38161fd44"
     },
     "seed": {
       "file": "supabase/migrations/0005_reference_seed.sql",
@@ -40,15 +40,15 @@
     }
   },
   "counts": {
-    "free_public_calculators": 587,
+    "free_public_calculators": 586,
     "migrated_premium_calculators": 21,
     "premium_expansion_calculators": 137,
     "engineering_lab_tools": 14,
     "premium_only_tools": 172,
-    "premium_total_access": 759,
+    "premium_total_access": 758,
     "aliases_not_counted": 6,
     "free_by_lab": {
-      "universal": 316,
+      "universal": 315,
       "gasoline": 163,
       "towing": 27,
       "diesel": 42,
@@ -60,7 +60,7 @@
       "analyzer": 10
     },
     "save": {
-      "eligible": 577,
+      "eligible": 576,
       "excluded": 168,
       "saveable": 14
     },
@@ -69,8 +69,8 @@
   },
   "decisions": [
     "Owner decision 2026-10-06: the 168 public calculators without a formula fingerprint are EXCLUDED from saved calculations for now (save = \"excluded\"). They stay Free and unchanged; the database already refuses them (no calculators row).",
-    "Owner decision 2026-10-06: 21 existing Free calculators are migrated to Premium, cutting the originally-proposed 70-item list to the 21 the audit actually recommended (Gearhead_Labs_Premium_Migration_AUDIT.xlsx; 49 rejected as Engineering Lab duplicates, SEO/on-ramp anchors, or workbook-arithmetic errors). Free drops from 606 to 587; the Engineering Lab (E01-E14) is unaffected. The 147-item future roadmap remains unimplemented and uncounted.",
-    "Owner decision 2026-10-07: the approved Premium Calculator Expansion has added 137 net-new Premium-only calculator(s) with no Free counterpart (no free_companion; see premium_expansion below). The original 21-calculator Free -> Premium migration above is unaffected and unchanged; Free stays at 587."
+    "Owner decision 2026-10-06: 21 existing Free calculators are migrated to Premium, cutting the originally-proposed 70-item list to the 21 the audit actually recommended (Gearhead_Labs_Premium_Migration_AUDIT.xlsx; 49 rejected as Engineering Lab duplicates, SEO/on-ramp anchors, or workbook-arithmetic errors). Free drops from 606 to 586; the Engineering Lab (E01-E14) is unaffected. The 147-item future roadmap remains unimplemented and uncounted.",
+    "Owner decision 2026-10-07: the approved Premium Calculator Expansion has added 137 net-new Premium-only calculator(s) with no Free counterpart (no free_companion; see premium_expansion below). The original 21-calculator Free -> Premium migration above is unaffected and unchanged; Free stays at 586."
   ],
   "premium_migration": {
     "rule": "A Free calculator moves to Premium only from an owner-approved audit in this repository (Gearhead_Labs_Premium_Migration_AUDIT.xlsx). Each migrated calculator keeps a named Free companion as its on-ramp and stays visible (not hidden) in the Free calculator navigation with a Premium indicator.",
@@ -1259,7 +1259,6 @@
     {"id":"injector_flow","name":"Fuel Injector Flow Converter","category":"ELECTRICAL, FLUID & UTILITIES","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-99d34779","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"injector_size","name":"Fuel Injector Flow (per Injector)","category":"GASOLINE / FUEL & AIR","lab":"gasoline","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-ae7b5aae","registry":"GH_E1_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"injector_sizing","name":"Fuel Injector Sizing (Quick)","category":"FUEL, AIR & EXHAUST","lab":"gasoline","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-9384910a","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
-    {"id":"insurance_estimator","name":"Insurance Premium Estimator","category":"FINANCE & OWNERSHIP","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-ef61f8ff","registry":"GH_LEGACY_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"intake_curtain_area","name":"CYLINDER HEAD / FLOW · Intake Curtain Area","category":"GASOLINE / ENGINE AIRFLOW & VALVETRAIN","lab":"gasoline","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-69a066be","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"intake_flow_per_cylinder","name":"CYLINDER HEAD / FLOW · Intake Flow per Cylinder","category":"GASOLINE / ENGINE AIRFLOW & VALVETRAIN","lab":"gasoline","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-472e2319","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"intake_port_vel","name":"Intake Port Velocity","category":"FUEL, AIR & EXHAUST","lab":"gasoline","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-e552fdbc","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},

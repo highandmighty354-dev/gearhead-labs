@@ -57,10 +57,14 @@ Re-audit of all 745 pages after Stage 2 (Free = 587):
 - Inputs list falls back to the page's own field labels.
 - Intro and first FAQ answer generated from the formula's output and input labels.
 
-### Decision for the owner
+### Retired: Insurance Premium Estimator (owner decision 2026-12-05)
 
-- **Insurance Estimator** is a rule of thumb (3.5 % of value × age, horsepower and record factors), not a rating formula. The page now
-  says so plainly. Keep it labelled as a rough estimate, rebuild it, or remove it from the Free catalogue.
+"We need to remove the insurance estimator: there are way too many factors involved now to be able to quote somewhat accurately."
+`insurance_estimator` was a rule of thumb (3.5 % of value × age, horsepower and record factors), not a rating formula. Removed from the
+page, the catalogue, the registry, the help content and the test snapshots. Its production seed row (0005) and formula version
+(fv1-ef61f8ff) are kept as history, as every seed row is; `catalog/check-catalog.js` lists it as RETIRED and fails if it comes back.
+Free 587 → **586**; calculator-kind tools 745 → 744; catalogue 759 → 758; Methodology "579 of 608" → "578 of 607", "531" → "530".
+Saved calculations: none expected (the site is not public); any that exist stay in the database but can no longer be opened.
 
 ## Remaining work (per calculator)
 

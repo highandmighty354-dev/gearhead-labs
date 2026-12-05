@@ -625,7 +625,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const exceptions = free.filter(r => r.state !== 'valid').map(r => `${r.id} (${r.lab}): ${r.state}`);
     results.sweep = { catalogue: cat.length, free: free.length, premium_skipped: res.length - free.length, valid: free.length - exceptions.length, by_lab: tally, exceptions };
     console.log(`      ${free.length - exceptions.length}/${free.length} free calculators show a result the detector accepts; exceptions: ${exceptions.join('; ')}`);
-    ok(free.length === 587 && free.length - exceptions.length >= 570, 'coverage');
+    ok(free.length === 586 && free.length - exceptions.length >= 570, 'coverage');
     await s.ctx.close();
   });
 
