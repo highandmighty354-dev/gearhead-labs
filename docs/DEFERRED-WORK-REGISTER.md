@@ -64,7 +64,7 @@ This is the **single authoritative register** of known defects, deferred improve
 | [GH-DEF-038](#gh-def-038--calculator-search-intermittently-answers-no-calculators-found-for-every-query-multi-word-hyphen--space-and-id-queries-miss) | Calculator search intermittently answers "No calculators found" for every query; multi-word, hyphen / space and id queries miss | VERIFIED CLOSED | High | P1 |
 | [GH-DEF-039](#gh-def-039--upgrade-to-premium-on-a-locked-calculator-loads-the-whole-site-inside-the-calculator-frame) | "Upgrade to Premium" on a locked calculator loads the whole site inside the calculator frame | VERIFIED CLOSED | High | P1 |
 | [GH-DEF-040](#gh-def-040--airflow--power-estimate-computes-torque-at-800-rpm-when-the-rpm-entered-is-lower) | Airflow → Power Estimate computes torque at 800 RPM when the RPM entered is lower | VERIFIED CLOSED | Low | P3 |
-| [GH-DEF-041](#gh-def-041--christmas-tree-timings-registry-entry-gives-the-pro-tree-03-s-to-green-the-page-states-0400-s) | Christmas Tree Timing's registry entry gives the Pro tree 0.3 s to green; the page states 0.400 s | OPEN | Low | P3 |
+| [GH-DEF-041](#gh-def-041--christmas-tree-timings-registry-entry-gives-the-pro-tree-03-s-to-green-the-page-states-0400-s) | Christmas Tree Timing's registry entry gives the Pro tree 0.3 s to green; the page states 0.400 s | FIXED — UNVERIFIED | Low | P3 |
 | [GH-DEF-042](#gh-def-042--the-airflow-vs-rpm-graph-draws-a-curve-for-inputs-engine-airflow-estimation-rejects) | The "Airflow vs RPM" graph draws a curve for inputs Engine Airflow Estimation rejects | VERIFIED CLOSED | Low | P2 |
 | [GH-DEF-043](#gh-def-043--three-engine-build-calculators-still-return-a-number-for-negative-inputs) | Three Engine Build calculators still return a number for negative inputs | OPEN | Low | P3 |
 | [GH-DEF-044](#gh-def-044--pull-ivc-from-cam-card-on-dynamic-compression-does-not-change-the-ivc-box) | "↓ Pull IVC from Cam Card" on Dynamic Compression does not change the IVC box | FIXED — UNVERIFIED | Medium | P2 |
@@ -98,6 +98,7 @@ This is the **single authoritative register** of known defects, deferred improve
 | [GH-DEF-072](#gh-def-072--wire-gauge-undersizes-cable-on-high-current-circuits-and-oversizes-it-on-small-ones) | Wire Gauge undersizes cable on high-current circuits and oversizes it on small ones | FIXED — UNVERIFIED | Critical | P1 |
 | [GH-DEF-073](#gh-def-073--lease-vs-buy-subtracts-a-hidden-40--of-price-as-the-bought-cars-end-value-ignoring-the-residual-entered) | Lease vs Buy subtracts a hidden 40 % of price as the bought car's end value, ignoring the residual entered | FIXED — UNVERIFIED | High | P2 |
 | [GH-DEF-074](#gh-def-074--stripe-win-margin-converts-the-time-gap-to-distance-at-a-fixed-60-mph) | Stripe Win Margin converts the time gap to distance at a fixed ~60 mph | FIXED — UNVERIFIED | Medium | P3 |
+| [GH-DEF-075](#gh-def-075--universal-unit-converter-resets-to-length-and-clears-the-answer-when-a-value-is-typed) | Universal Unit Converter resets to Length and clears the answer when a value is typed | FIXED — UNVERIFIED | Medium | P3 |
 | [GH-IMP-001](#gh-imp-001--energy-in-ft-lb-is-labelled-nm-rather-than-j-in-metric) | Energy in ft-lb is labelled "N·m" rather than "J" in Metric | VERIFIED CLOSED | Low | P3 |
 | [GH-IMP-002](#gh-imp-002--yaw-inertia-and-polar-moment-of-inertia-ignore-the-unit-toggle) | Yaw Inertia and Polar Moment of Inertia ignore the unit toggle | DEFERRED | Low | P3 |
 | [GH-IMP-003](#gh-imp-003--hpfromspecs-could-add-the-torque-output-its-free-sibling-has) | `hp_from_specs` could add the Torque output its Free sibling has | DEFERRED | Low | P3 |
@@ -1355,7 +1356,7 @@ This is the **single authoritative register** of known defects, deferred improve
   - 2026-10-23 — closed: verified live on the published site after the release (evidence in the 2026-10-23 verification result: tests on `78a166f`, full browser regression 46/46, live files byte-identical to `e5f86ba`, live 600 RPM and 6500 RPM values, validation and Formula card checked). Status VERIFIED CLOSED.
 
 ### GH-DEF-041 — Christmas Tree Timing's registry entry gives the Pro tree 0.3 s to green; the page states 0.400 s
-- **Status:** OPEN
+- **Status:** FIXED — UNVERIFIED
 - **Severity:** Low (the page the visitor sees is correct; the registry entry, which would be used by a saved calculation, is wrong)
 - **Priority:** P3
 - **Description:** `GH_LEGACY_FORMULAS.christmas_tree` returns "Total Tree Time to Green (Pro tree)" = `0.1 * 3` = 0.3 s. The Christmas Tree Timing page (`RENDERS.christmas_tree`) shows no result row, only text, and states: "All 3 large amber bulbs flash together at T=0 • Green light at T=0.400 sec • Perfect reaction time = 0.400 sec". 0.400 s is the standard Pro tree, so the registry entry is the one in error.
@@ -1373,17 +1374,15 @@ This is the **single authoritative register** of known defects, deferred improve
   - this changes a production-seeded fingerprint, so it needs a reviewed `formula_versions` migration, as for GH-ENG-014 / 0408 and for 0409 (the Fuel Pump row, applied to production on 2026-10-22).
 - **Dependencies:** A formula-version migration (owner authorization).
 - **Revisit:** With the next formula-version migration.
-- **Commits:** None.
-- **Tests:** Proposed:
-  - the registry returns 0.400 s (Pro) and 1.5 s (Sportsman, if carried) against the published NHRA tree timing;
-  - the registry-agreement baseline entry is reviewed again;
-  - `formula-fingerprints` records the new version.
+- **Commits:** on `feature/calculator-pages-stage2-free` (not merged). Formula version fv1-3021c67d → fv1-f1cd1220, row in migration 0412 (PREPARED, NOT APPLIED).
+- **Tests:** KA-86, KA-87 (registry), KA-88 (page); two engine self-test rows; formula-fingerprints VERSIONED.
 - **Docs:** This entry.
 - **Verification:**
   1. The registry returns the stated times.
   2. Fingerprint and migration recorded.
   3. Full regression passes.
 - **History:** 2026-10-21 — found in the M1 review; kept out of PR #12.
+  2026-12-05 — repaired as proposed during calculator-page Stage 2 (owner direction 2026-12-05): the tree type is a registry option; outputs "Green Light After First Amber" (0.400 s Pro, 1.500 s Sportsman) and "Perfect Reaction Time" (0.400 / 0.500 s), both now result rows on the page; the unused 0.1 × 3 total is removed.
 
 ### GH-DEF-042 — The "Airflow vs RPM" graph draws a curve for inputs Engine Airflow Estimation rejects
 - **Status:** VERIFIED CLOSED
@@ -2060,6 +2059,23 @@ This is the **single authoritative register** of known defects, deferred improve
 - **Docs:** `docs/CALCULATOR-PAGE-AUDIT-2026-12-05.md` (Stage 2).
 - **Verification:** The listed known-answer cases pass on the branch and fail on `main`; full browser regression passes. After release: the calculator checked on the live site.
 - **History:** 2026-12-05 — found and repaired during calculator-page Stage 2 (Free) on the owner's direction.
+
+### GH-DEF-075 — Universal Unit Converter resets to Length and clears the answer when a value is typed
+- **Status:** FIXED — UNVERIFIED
+- **Severity:** Medium (the converter cannot be used for anything but Length without re-selecting after every keystroke)
+- **Priority:** P3
+- **Description:** `universal_automotive_converter` kept its Category / From / To in plain selects that were not part of the page state. Typing in the Value box re-renders the page, which rebuilt the selects at Length / in / in and removed the result; the selects also lacked the page's field styles and the Convert button used an undefined class (unstyled).
+- **Evidence:** **Evidence class: Independently reproduced 2026-12-05** (headless Chromium: Pressure, psi → kPa, convert = 6.894757 kPa; type 30 in Value → Category Length, From in, no result).
+- **Affected:** `RENDERS.universal_automotive_converter` (the active override).
+- **Impact:** Wrong-looking or missing results; the page looked broken.
+- **Decision:** Repaired 2026-12-05: category and units held in `CALC_PERSISTENT_STATE`, styled like every other field, result updated as you type (no button). The conversion factors (`ghE101DoUniversal`) are unchanged.
+- **Dependencies:** None.
+- **Revisit:** After an authorized release: checked on the live site.
+- **Commits:** on `feature/calculator-pages-stage2-free` (not merged).
+- **Tests:** Checked in headless Chromium (Pressure, psi → kPa, typing 30 keeps the selection and shows 206.8427 kPa). No automated test covers re-render persistence yet.
+- **Docs:** `docs/CALCULATOR-PAGE-AUDIT-2026-12-05.md` (Stage 2).
+- **Verification:** Select a non-Length category and units, type a value: selection kept, result shown and correct.
+- **History:** 2026-12-05 — found during the Stage 2 eye check of special-layout pages and repaired on the owner's direction.
 
 ## B. Deferred improvements
 

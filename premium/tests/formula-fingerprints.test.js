@@ -40,7 +40,8 @@ const VERSIONED = {
   // Stage 2 (2026-12-05, owner direction "make Free perfect"); migration 0412 prepared, not applied
   wire_gauge: { version: 'fv1-1e515343', seed: 'fv1-fd58ce46', register: 'GH-DEF-072 / migration 0412' },  // smallest AWG with area >= CM, 20 AWG to 4/0 (was half-area cut-offs, capped at 6 AWG)
   lease_vs_buy: { version: 'fv1-db442be8', seed: 'fv1-8034efb4', register: 'GH-DEF-073 / migration 0412' },  // buy net cost less the entered residual (was a hidden 40 %)
-  stripe_win_margin: { version: 'fv1-261ef320', seed: 'fv1-57ece34b', register: 'GH-DEF-074 / migration 0412' }  // two outputs: time margin, distance = dt x trap mph x 5280/3600 (was a fixed ~60 mph, one output)  // even lug count: PCD = measurement (across opposite studs); odd: m / sin(pi/N) (adjacent studs); whole lug count >= 3, measurement > 0
+  stripe_win_margin: { version: 'fv1-261ef320', seed: 'fv1-57ece34b', register: 'GH-DEF-074 / migration 0412' },
+  christmas_tree: { version: 'fv1-f1cd1220', seed: 'fv1-3021c67d', register: 'GH-DEF-041 / migration 0412' }  // tree type option: green after first amber 0.4 s Pro / 1.5 s Sportsman; perfect RT 0.4 / 0.5 (was 0.1 x 3)  // two outputs: time margin, distance = dt x trap mph x 5280/3600 (was a fixed ~60 mph, one output)  // even lug count: PCD = measurement (across opposite studs); odd: m / sin(pi/N) (adjacent studs); whole lug count >= 3, measurement > 0
 };
 
 (async () => {
