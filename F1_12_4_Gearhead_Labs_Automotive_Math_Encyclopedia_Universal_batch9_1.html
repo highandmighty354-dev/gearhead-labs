@@ -10099,6 +10099,307 @@ function ghCleanVarNames(vars, calcId){
 function ghApplyVarNames(expr, map){
   return Object.keys(map).sort((a, b) => b.length - a.length).reduce((e, k) => e.replace(new RegExp('(^|[^A-Za-z0-9_.])' + k + '(?![A-Za-z0-9_])', 'g'), '$1' + map[k]), String(expr));
 }
+/* Display-only formulas for pages without a registry formula whose results still rest on formulas (cam events, density altitude,
+   shift points). Shown in place of the method note; the page's own code is unchanged. */
+const GH_METHOD_FORMULAS = {
+ "density_altitude": {
+  "lines": [
+   {
+    "out": "Density Altitude",
+    "expr": "145366*(1-Math.pow(17.326*P_stn/T_v,0.235))",
+    "unit": "ft",
+    "when": "NWS method; T_v converted to °R (K × 9 ÷ 5) here"
+   },
+   {
+    "sym": "T_v",
+    "expr": "T/(1-e/P_stn*(1-0.622))",
+    "unit": "K",
+    "when": "Virtual temperature (humid air is lighter)"
+   },
+   {
+    "sym": "e",
+    "expr": "6.11*Math.pow(10,7.5*T_d/(237.3+T_d))",
+    "unit": "mb",
+    "when": "Vapour pressure from the dew point (°C)"
+   },
+   {
+    "sym": "P_stn",
+    "expr": "P_alt*Math.pow((288-0.0065*h)/288,5.2561)",
+    "unit": "in Hg",
+    "when": "Station pressure from the altimeter setting, h in metres"
+   }
+  ],
+  "legend": [
+   [
+    "P_alt",
+    "Altimeter setting (in Hg)"
+   ],
+   [
+    "h",
+    "Field elevation"
+   ],
+   [
+    "T",
+    "Air temperature (K)"
+   ],
+   [
+    "T_d",
+    "Dew point (°C)"
+   ]
+  ],
+  "note": "Solving for temperature or elevation instead runs this same formula backwards by bisection."
+ },
+ "gear_shift_rpm_drag": {
+  "lines": [
+   {
+    "out": "Landing RPM",
+    "expr": "N_shift*g_next/g_now",
+    "unit": "RPM",
+    "when": "For each shift: engine speed after the shift at the same road speed"
+   },
+   {
+    "out": "RPM Drop",
+    "expr": "N_shift*(1-g_next/g_now)",
+    "unit": "RPM"
+   }
+  ],
+  "legend": [
+   [
+    "N_shift",
+    "Shift RPM"
+   ],
+   [
+    "g_now",
+    "Ratio of the gear you are leaving"
+   ],
+   [
+    "g_next",
+    "Ratio of the next gear"
+   ]
+  ]
+ },
+ "lsa_calc": {
+  "lines": [
+   {
+    "out": "LSA",
+    "expr": "(ICL+ECL)/2",
+    "unit": "°",
+    "when": "Cam degrees"
+   }
+  ],
+  "legend": [
+   [
+    "ICL",
+    "Intake centerline (° ATDC)"
+   ],
+   [
+    "ECL",
+    "Exhaust centerline (° BTDC)"
+   ]
+  ]
+ },
+ "camshaft_lsa": {
+  "lines": [
+   {
+    "out": "LSA",
+    "expr": "(ICL+ECL)/2",
+    "unit": "°"
+   },
+   {
+    "out": "ICL",
+    "expr": "2*LSA-ECL",
+    "unit": "° ATDC",
+    "when": "Solving for intake centerline"
+   },
+   {
+    "out": "ECL",
+    "expr": "2*LSA-ICL",
+    "unit": "° BTDC",
+    "when": "Solving for exhaust centerline"
+   }
+  ],
+  "legend": [
+   [
+    "ICL",
+    "Intake centerline (° ATDC)"
+   ],
+   [
+    "ECL",
+    "Exhaust centerline (° BTDC)"
+   ],
+   [
+    "LSA",
+    "Lobe separation angle"
+   ]
+  ]
+ },
+ "camshaft_ivc": {
+  "lines": [
+   {
+    "out": "IVC",
+    "expr": "D_I/2+ICL-180",
+    "unit": "° ABDC"
+   },
+   {
+    "out": "IVO",
+    "expr": "D_I/2-ICL",
+    "unit": "° BTDC"
+   },
+   {
+    "sym": "ICL",
+    "expr": "ICL_card-adv",
+    "unit": "° ATDC",
+    "when": "Installed intake centerline"
+   }
+  ],
+  "legend": [
+   [
+    "D_I",
+    "Intake duration at 0.050 in lift"
+   ],
+   [
+    "ICL_card",
+    "Recommended intake centerline (cam card)"
+   ],
+   [
+    "adv",
+    "Install advance (+) / retard (−)"
+   ]
+  ],
+  "note": "Values are shared with the other cam pages (Cam Card)."
+ },
+ "camshaft_exhaust_events": {
+  "lines": [
+   {
+    "out": "EVO",
+    "expr": "ECL+D_E/2-180",
+    "unit": "° BBDC"
+   },
+   {
+    "out": "EVC",
+    "expr": "D_E/2-ECL",
+    "unit": "° ATDC"
+   },
+   {
+    "sym": "ECL",
+    "expr": "2*LSA-ICL",
+    "unit": "° BTDC",
+    "when": "ICL = cam-card ICL − advance"
+   }
+  ],
+  "legend": [
+   [
+    "D_E",
+    "Exhaust duration at 0.050 in lift"
+   ],
+   [
+    "LSA",
+    "Lobe separation angle"
+   ],
+   [
+    "ICL",
+    "Installed intake centerline"
+   ]
+  ],
+  "note": "Values are shared with the other cam pages (Cam Card)."
+ },
+ "camshaft_duration": {
+  "lines": [
+   {
+    "out": "Advertised − 0.050\" duration",
+    "expr": "D_adv-D_050",
+    "unit": "°",
+    "when": "For intake and exhaust separately"
+   },
+   {
+    "out": "I/E duration ratio",
+    "expr": "D_I/D_E",
+    "unit": "",
+    "when": "At 0.050 in lift"
+   }
+  ],
+  "legend": [
+   [
+    "D_adv",
+    "Advertised duration"
+   ],
+   [
+    "D_050",
+    "Duration at 0.050 in lift"
+   ],
+   [
+    "D_I",
+    "Intake duration at 0.050 in"
+   ],
+   [
+    "D_E",
+    "Exhaust duration at 0.050 in"
+   ]
+  ],
+  "note": "There is no universal conversion between advertised and 0.050 in duration; the page compares the two figures from the cam card."
+ },
+ "cam_card": {
+  "lines": [
+   {
+    "sym": "ICL",
+    "expr": "ICL_card-adv",
+    "unit": "° ATDC",
+    "when": "Installed intake centerline"
+   },
+   {
+    "sym": "ECL",
+    "expr": "2*LSA-ICL",
+    "unit": "° BTDC"
+   },
+   {
+    "out": "IVO / IVC",
+    "expr": "D_I/2-ICL",
+    "unit": "° BTDC",
+    "when": "IVC = intake duration ÷ 2 + ICL − 180 (° ABDC)"
+   },
+   {
+    "out": "EVO / EVC",
+    "expr": "ECL+D_E/2-180",
+    "unit": "° BBDC",
+    "when": "EVC = exhaust duration ÷ 2 − ECL (° ATDC)"
+   },
+   {
+    "out": "Overlap",
+    "expr": "IVO+EVC",
+    "unit": "°"
+   }
+  ],
+  "legend": [
+   [
+    "D_I",
+    "Intake duration at 0.050 in"
+   ],
+   [
+    "D_E",
+    "Exhaust duration at 0.050 in"
+   ],
+   [
+    "LSA",
+    "Lobe separation angle"
+   ],
+   [
+    "ICL_card",
+    "Recommended intake centerline"
+   ],
+   [
+    "adv",
+    "Install advance (+) / retard (−)"
+   ]
+  ]
+ }
+};
+function ghDisplayLinesHTML(disp){
+  return disp.lines.map(d => {
+    let rhs; if (d.text) { rhs = `<span class="gh-formula-text" style="font-size:.82em;line-height:1.5">${ghEsc(d.text)}</span>`; } else { try { rhs = renderExprBlock(d.expr)[0].rhs; } catch (e) { rhs = ghEsc(d.expr); } }
+    const lhs = d.sym ? renderVarName(d.sym) : ghVarSymbolOrLabel(d.out);
+    return `${d.when ? `<div class="gh-formula-when" style="font-size:12px;color:var(--text-secondary);margin:12px 0 -2px">${ghEsc(d.when)}</div>` : ''}<div class="gh-formula-eq-line"${d.text ? ' style="white-space:normal;display:block"' : ''}>${lhs}<span class="gh-eq-op">=</span>${rhs}${d.unit ? ` <span class="gh-eq-unit">(${ghEsc(d.unit)})</span>` : ''}</div>`;
+  }).join('');
+}
 function ghFormulaBlockHTML(id, opts){
   opts = opts || {};
   const showHeading = opts.heading !== false;
@@ -10143,6 +10444,16 @@ function ghFormulaBlockHTML(id, opts){
       ${legend ? `<ul class="gh-var-legend">${legend}</ul>` : ''}
       ${notes.length ? `<div class="gh-formula-notes"><h4>In plain language</h4><ul>${notes.map(n => `<li><strong>${ghEsc(n.title)}.</strong> ${ghEsc(n.text)}</li>`).join('')}</ul></div>` : ''}
       <details class="gh-js-impl"><summary>JS Implementation</summary><code>${ghEsc(rawLines.join('\n'))}</code></details>
+    </div>`;
+  }
+  const mf = GH_METHOD_FORMULAS[id];
+  if (mf) {
+    const legend = (mf.legend || []).map(([sym, label]) => `<li>${renderVarName(sym)} = ${ghEsc(label)}</li>`).join('');
+    return `<div class="gh-formula-block">
+      ${showHeading ? '<h3>Formula</h3>' : ''}
+      <div class="gh-formula-eq-wrap">${ghDisplayLinesHTML(mf)}</div>
+      ${legend ? `<ul class="gh-var-legend">${legend}</ul>` : ''}
+      ${mf.note ? `<p class="gh-method-note">${ghEsc(mf.note)}</p>` : ''}
     </div>`;
   }
   const note = ghE110MethodNote(id);
