@@ -160,7 +160,7 @@
       <form data-form="signin" class="ghp-form" novalidate>${formErrors()}<label>Email<input name="email" type="email" autocomplete="email" inputmode="email" required></label><button class="ghp-btn gold" type="submit">${dev ? 'Sign in (development)' : 'Email me a sign-in link'}</button></form></div>`;
   }
   const needAccount = (title, kicker) => page(title, kicker, signInCard());
-  /* 608 Free calculators minus the 21 migrated to Premium (2026-10-06) = 587 (585 until hp_eighth_mile and bolt_circle_layout, 2026-12-03). The exclusion list comes from
+  /* 607 Free calculators minus the 21 migrated to Premium (2026-10-06) = 586 (585, plus hp_eighth_mile and bolt_circle_layout 2026-12-03, less insurance_estimator retired 2026-12-05). The exclusion list comes from
      M.PREMIUM_CALC_IDS (premium/models.js), the same single source of truth catalog/build-catalog.js and the
      calculator engine's own gating shim (premium-calculator-gating.js) read, so this can never drift from them. */
   function freeCount() {
@@ -168,8 +168,8 @@
       const w = window.GHShell.frame.contentWindow;
       const premiumIds = JSON.stringify(M.PREMIUM_CALC_IDS.values());
       const n = w.eval(`CALCS.filter(c=>c.id!=='dashboard'&&c.layer!=='engineering'&&!(${premiumIds}).includes(c.id)).length`);
-      return n || 587;
-    } catch (e) { return 587; }
+      return n || 586;
+    } catch (e) { return 586; }
   }
   async function linkNames() {
     const [ms, ts] = await Promise.all([R.machines.list(), R.testSetups.list()]);

@@ -4,7 +4,7 @@
  "generated_from": {
   "catalog": {
    "file": "catalog/gearhead-catalog.json",
-   "sha256": "a585f9d3f29acab6a9d8a721a25d22c86440569f3c11374042458dd0c7b805a8"
+   "sha256": "3d94a6590fa3480d557382e64873ba9f04a30e8a7caa6de44530abefabf4ce3b"
   },
   "enrichment": {
    "file": "catalog/encyclopedia-enrichment.json",
@@ -12,7 +12,7 @@
   },
   "page": {
    "file": "F1_12_4_Gearhead_Labs_Automotive_Math_Encyclopedia_Universal_batch9_1.html",
-   "sha256": "9dc118f5aacda2b07f843d0cb91820c7ad100eacb822d3640c49e7e96169c1bb"
+   "sha256": "62c7e13f303d83060ce9349bf8e7031d26b8cce7022492650022bae38161fd44"
   },
   "models": {
    "file": "premium/models.js",
@@ -109,7 +109,7 @@
    {
     "key": "universal",
     "label": "Universal Lab",
-    "entries": 458,
+    "entries": 457,
     "route": "index.html?lab=universal"
    }
   ],
@@ -301,7 +301,7 @@
     "labs": [
      "universal"
     ],
-    "entries": 10
+    "entries": 9
    },
    {
     "name": "FORCED INDUCTION",
@@ -523,11 +523,11 @@
   ]
  },
  "counts": {
-  "entries": 808,
+  "entries": 807,
   "concepts": 38,
   "abbreviations": 11,
-  "calculators": 759,
-  "calculators_free": 587,
+  "calculators": 758,
+  "calculators_free": 586,
   "calculators_premium": 172,
   "concept_calculator_links": 79,
   "concept_relations_declared": 52,
@@ -536,7 +536,7 @@
   "review_draft_unreviewed": 13,
   "review_citation_partial": 8,
   "review_citation_verified": 11,
-  "review_generated": 759,
+  "review_generated": 758,
   "review_reviewed": 17,
   "incomplete_description": 14,
   "incomplete_formula": 21,
@@ -3177,11 +3177,7 @@
       "unit": "°"
      },
      {
-      "name": "Hole 1 X",
-      "unit": "in"
-     },
-     {
-      "name": "Hole 1 Y",
+      "name": "Bolt Circle Radius",
       "unit": "in"
      }
     ]
@@ -6170,10 +6166,16 @@
    "former_ids": [],
    "description": "Pro tree: all 3 ambers flash simultaneously, then green 0.4 sec later. Sportsman tree: ambers flash sequentially 0.5 sec apart, then green 0.5 sec after the last amber — giving more time to anticipate but requiring precise sequential timing.",
    "formula": {
-    "inputs": [],
+    "inputs": [
+     "Tree Type"
+    ],
     "outputs": [
      {
-      "name": "Total Tree Time to Green (Pro tree)",
+      "name": "Green Light After First Amber",
+      "unit": "sec"
+     },
+     {
+      "name": "Perfect Reaction Time",
       "unit": "sec"
      }
     ]
@@ -19176,51 +19178,6 @@
    "incomplete": []
   },
   {
-   "id": "calc.insurance_estimator",
-   "type": "calculator",
-   "term": "Insurance Premium Estimator",
-   "letter": "I",
-   "calculator": "insurance_estimator",
-   "kind": "calculator",
-   "tier": "free",
-   "lab": "universal",
-   "category": "FINANCE & OWNERSHIP",
-   "sections": [
-    {
-     "lab": "universal",
-     "category": "FINANCE & OWNERSHIP"
-    }
-   ],
-   "former_ids": [],
-   "description": "Rough estimate based on vehicle value, driver age, horsepower, and driving record. Actual rates vary significantly by state, insurer, coverage limits, and credit — use this only as a ballpark.",
-   "formula": {
-    "inputs": [
-     "Vehicle Value",
-     "Driver Age",
-     "Horsepower",
-     "Clean Driving Record"
-    ],
-    "outputs": [
-     {
-      "name": "Est. Annual Premium",
-      "unit": "$"
-     }
-    ]
-   },
-   "concepts": [],
-   "provenance": {
-    "identity": "catalog/gearhead-catalog.json",
-    "description": "engine help text (headerHTML)",
-    "formula": "engine formula registry"
-   },
-   "review": {
-    "status": "generated",
-    "reviewer": null,
-    "verified": null
-   },
-   "incomplete": []
-  },
-  {
    "id": "calc.intake_port_vel",
    "type": "calculator",
    "term": "Intake Port Velocity",
@@ -29409,12 +29366,17 @@
    "formula": {
     "inputs": [
      "Your Total Time (RT+ET)",
-     "Opponent Total Time (RT+ET)"
+     "Opponent Total Time (RT+ET)",
+     "Trap Speed (trailing car)"
     ],
     "outputs": [
      {
-      "name": "${win?'YOU WIN':'OPPONENT WINS'}",
+      "name": "Margin of Victory",
       "unit": "sec"
+     },
+     {
+      "name": "Margin at the Stripe",
+      "unit": "ft"
      }
     ]
    },

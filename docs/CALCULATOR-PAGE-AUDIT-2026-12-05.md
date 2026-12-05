@@ -22,15 +22,59 @@ Stage 1 is template-only: related tools ranked by topic, Calculation basis and I
 clean-up (numbered or shared-tag field ids such as `stroke5`, `hp_p2`, `amps_wg` shown as `stroke`, `hp`, `amps` where unambiguous).
 Engine, outputs, fingerprints unchanged.
 
+## Stage 2 — Free pages (branch `feature/calculator-pages-stage2-free`)
+
+Owner direction 2026-12-05: "Stage two, we get free perfect than tackle premium"; "Just fix it".
+
+Re-audit of all 745 pages after Stage 2 (Free = 587):
+
+| Check (Free pages) | After Stage 1 | After Stage 2 |
+|---|---|---|
+| Formula shown as code | 7 | **0** |
+| Formula wider than its card | 15 | **0** |
+| Formulas showing tag-coded symbols (`tsc_ow`, `cvc_q`, `wt_uw` …) | ~80 flagged | **0** (remaining subscripts are real: rpm₁/rpm₂, wt_old/wt_new …) |
+| "How this is calculated" note where a formula exists | 8 | **0** (13 remain: lookups, heuristics, simulations, each saying so) |
+| Worked example missing | 8 | **0** |
+| Inputs listed as "Calculator-specific inputs" (all 745 pages) | every page without a registry formula (simulators, all 137 Premium expansion pages) | **0** |
+| Generic intro / first FAQ answer | 745 | **0** (says what the tool calculates, from what) |
+| Page errors | 0 | 0 |
+
+### Calculation defects found and fixed (formula changes; migration 0412 PREPARED, NOT APPLIED)
+
+| Defect | Calculator | Was | Now |
+|---|---|---|---|
+| GH-DEF-072 (Critical) | Wire Gauge | cut-offs at half the real wire areas; never above 6 AWG (200 A / 15 ft / 0.5 V → 6 AWG) | smallest AWG with area ≥ CM, 20 AWG to 4/0 (→ 3/0); ampacity note |
+| GH-DEF-073 (High) | Lease vs Buy | bought car's end value a hidden 40 % of price | the residual % entered |
+| GH-DEF-074 (Medium) | Stripe Win Margin | distance at a fixed ~60 mph; raw template label | trap speed input; Δt × mph × 5280 ÷ 3600 |
+| GH-DEF-041 (Low, open since 2026-10-21) | Christmas Tree | registry 0.1 × 3 = 0.3 s | Pro 0.400 s / Sportsman 1.500 s, shown as results |
+| GH-DEF-075 (Medium) | Universal Unit Converter | typing a value reset category/units and cleared the answer; unstyled | selection kept, converts as you type, styled |
+
+### Template changes (display only; engine, outputs and every other fingerprint unchanged)
+
+- Display-only formula lines (`display` on a registry row, `GH_METHOD_FORMULAS` for pages without one), with plain-text lookup lines.
+- Symbol clean-up also drops tags built from the calculator's own initials, a whole id word or the start of an id word, but not
+  quantity names (CCA, AFR, HP, RPM, ET …).
+- Inputs list falls back to the page's own field labels.
+- Intro and first FAQ answer generated from the formula's output and input labels.
+
+### Retired: Insurance Premium Estimator (owner decision 2026-12-05)
+
+"We need to remove the insurance estimator: there are way too many factors involved now to be able to quote somewhat accurately."
+`insurance_estimator` was a rule of thumb (3.5 % of value × age, horsepower and record factors), not a rating formula. Removed from the
+page, the catalogue, the registry, the help content and the test snapshots. Its production seed row (0005) and formula version
+(fv1-ef61f8ff) are kept as history, as every seed row is; `catalog/check-catalog.js` lists it as RETIRED and fails if it comes back.
+Free 587 → **586**; calculator-kind tools 745 → 744; catalogue 759 → 758; Methodology "579 of 608" → "578 of 607", "531" → "530".
+Saved calculations: none expected (the site is not public); any that exist stay in the database but can no longer be opened.
+
 ## Remaining work (per calculator)
 
-### Stage 2 — formulas shown as code (7)
+### Stage 2 — formulas shown as code (done, see above) (7)
 `wire_gauge`, `loan_payment`, `lease_vs_buy`, `insurance_estimator`, `refinance_savings`, `bolt_torque_spec`, `stripe_win_margin`
 
-### Stage 2 — formulas still too wide for the card (16)
+### Stage 2 — formulas still too wide for the card (done, see above) (16)
 `refinance_savings` (2197px), `wire_gauge` (1864px), `lease_vs_buy` (995px), `tire_size_comparison` (889px), `cranking_compression` (690px), `loan_payment` (665px), `wet_bulb` (662px), `bolt_stretch` (433px), `dynamic_compression` (337px), `bolt_torque_spec` (297px), `insurance_estimator` (284px), `piston_position` (144px), `air_density` (97px), `grains_water` (80px), `build_budget` (34px), `hydraulic_reservoir_sizing` (14px)
 
-### Stage 2 — cryptic symbols left (prefix tags or one-off tags, e.g. `tsc_ow`, `tb_cid`, `disp_b`, `et_w`)
+### Stage 2 — cryptic symbols left (done, see above) (prefix tags or one-off tags, e.g. `tsc_ow`, `tb_cid`, `disp_b`, `et_w`)
 About 40 formulas; to be listed from the symbol check when Stage 2 starts. Numbered pairs that are real subscripts (rpm₁/rpm₂, r₁ r₂ r₃,
 wt_old/wt_new) stay.
 

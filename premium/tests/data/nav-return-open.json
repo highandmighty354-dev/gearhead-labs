@@ -230,7 +230,6 @@
    "injector_duty_cycle",
    "injector_flow",
    "injector_sizing",
-   "insurance_estimator",
    "intake_curtain_area",
    "intake_flow_per_cylinder",
    "intake_port_cfm",

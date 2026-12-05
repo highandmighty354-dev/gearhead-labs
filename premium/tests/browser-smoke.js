@@ -178,7 +178,7 @@ const BOOT_FAILED = /Supabase initialization failed|Supabase connection check fa
     await step('B3. Free: Home and Profile state the Premium price; no retired pricing or Free-vehicle copy anywhere', async () => {
       await page.click('#ghp-nav [data-go="home"]'); await page.waitForSelector('.ghp-tiles');
       const home = await page.textContent('#ghp-view');
-      assert(/587 free calculators/.test(home) && /\$5\.99\/month or \$59\.99\/year/.test(home), 'home copy');
+      assert(/586 free calculators/.test(home) && /\$5\.99\/month or \$59\.99\/year/.test(home), 'home copy');
       await page.click('#ghp-nav [data-go="profile"]'); await page.waitForSelector('.ghp-price');
       const all = home + await page.textContent('#ghp-view') + await page.textContent('#ghp-nav');
       for (const bad of [/\$1\.99/, /\$3\.99/, /one vehicle/i, /1 vehicle/i, /coming soon/i, /Free garage/i]) assert(!bad.test(all), 'retired copy: ' + bad);
@@ -249,14 +249,14 @@ const BOOT_FAILED = /Supabase initialization failed|Supabase connection check fa
       const cat = await page.evaluate(() => GHP.engineering.catalogCheck());
       same([cat.count, cat.missing, cat.extra], [14, [], []], 'engineering catalog in the frame');
       const counts = await page.evaluate(() => { const C = GHShell.frame.contentWindow.eval('CALCS'); return [C.filter(c => c.id !== 'dashboard' && c.layer !== 'engineering').length, C.filter(c => c.layer === 'engineering').length]; });
-      // 745 is the engine's own calculator-kind tally (587 Free-tier + 21 migrated to Premium on 2026-10-06 +
+      // 744 is the engine's own calculator-kind tally (586 Free-tier + 21 migrated to Premium on 2026-10-06 +
       // 137 net-new Premium Calculator Expansion calculators, Batch 1 "Engine/Bottom End" + Batch 2 "Valvetrain" +
       // Batch 3 "Airflow/Cylinder Head" + Batch 4 "Forced Induction" + Batch 5 "Fuel/Ignition + Electrical
       // Fundamentals" + Batch 6 "Cooling/Thermal + Hydraulics" + Batch 7 "Drivetrain/Transmission" + Batch 8
       // "Chassis/Suspension" + Batch 9 "Brakes/Tires/Vehicle Dynamics" + Batch 10 "Aerodynamics", 2026-10-12, + Batch 11a "Structure, Stress and Fatigue" + Batch 11b "Joints and Fabrication" + Batch 11c "NVH and Machining", 2026-10-14, + Batch 13 "Two-Stroke", 2026-10-14); gating wraps RENDERS/nav in
       // the UI layer and never touches CALCS, so this count is unaffected by tier or by loading the Lab. 14 is
       // the Engineering Lab.
-      same(counts, [745, 14], 'calculator-kind tools in the frame stay 745 with the 14 Premium analyzers loaded');
+      same(counts, [744, 14], 'calculator-kind tools in the frame stay 744 with the 14 Premium analyzers loaded');
       const migratedUnlocked = await page.evaluate(id => {
         // Read-only probe: restores currentCalc so it doesn't disturb the e12 analyzer flow this step is mid-way through.
         const w = GHShell.frame.contentWindow;
@@ -336,18 +336,18 @@ const BOOT_FAILED = /Supabase initialization failed|Supabase connection check fa
   });
 
   /* ---------------------------------------------------------------- F. the F1.12.4 calculator frame */
-  await step('F1. calculator frame: F1.12.4 loads (745 calculator-kind tools: 587 Free-tier + 21 migrated to Premium on 2026-10-06 + 137 Premium Calculator Expansion Batches 1-14, identical to the catalog) and renders a calculator from a deep link, with no JavaScript errors', async () => {
+  await step('F1. calculator frame: F1.12.4 loads (744 calculator-kind tools: 586 Free-tier + 21 migrated to Premium on 2026-10-06 + 137 Premium Calculator Expansion Batches 1-14, identical to the catalog) and renders a calculator from a deep link, with no JavaScript errors', async () => {
     const env = await open(base + '?gh_dev=0', { supabase: 'offline' }), page = env.page;
     await page.waitForFunction(() => window.GHShell && GHShell.isReady(), null, { timeout: 20000 });
     const frameUrl = await page.evaluate(() => GHShell.frame.contentWindow.location.pathname);
     assert(frameUrl.endsWith('/' + F124), 'frame is ' + frameUrl);
     const info = await page.evaluate(() => { const C = GHShell.frame.contentWindow.eval('CALCS'); const c = C.find(c => c.id !== 'dashboard' && c.layer !== 'engineering');
       return { pub: C.filter(c => c.id !== 'dashboard' && c.layer !== 'engineering').length, eng: C.filter(c => c.layer === 'engineering').length, first: c.id }; });
-    // The engine ships every calculator-kind tool to every browser (745 = 587 Free-tier + 21 migrated to Premium
+    // The engine ships every calculator-kind tool to every browser (744 = 586 Free-tier + 21 migrated to Premium
     // + 137 net-new Premium Calculator Expansion calculators); gating which of the 158 Premium calculators actually
     // render is a UI-layer decision (premium-calculator-gating.js, checked in F2), not something the frame itself
     // enforces. No Engineering Lab module is injected for an anonymous visitor (0).
-    same([info.pub, info.eng], [745, 0], 'calculator-kind tools in the frame; no Premium analyzers for an anonymous visitor');
+    same([info.pub, info.eng], [744, 0], 'calculator-kind tools in the frame; no Premium analyzers for an anonymous visitor');
     // Regression: the live calculator-kind tools are exactly the catalog's Free + migrated-Premium calculator entries
     // (never scope this to tier === 'free' alone: the 21 migrated ids still ship in CALCS, just gated in the UI).
     const catalog = JSON.parse(fs.readFileSync(path.join(REPO, 'catalog', 'gearhead-catalog.json'), 'utf8'));
