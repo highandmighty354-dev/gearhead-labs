@@ -4,7 +4,7 @@
  "generated_from": {
   "catalog": {
    "file": "catalog/gearhead-catalog.json",
-   "sha256": "62e749dae5463ab773a0e3e83bdc6269b09d0d6a35863d0c79fa1a8280b3634a"
+   "sha256": "36b45d4e238864f8d267d26acccdc1e5bde4ee4c2076406c62a06737c48e47e5"
   },
   "enrichment": {
    "file": "catalog/encyclopedia-enrichment.json",
@@ -12,7 +12,7 @@
   },
   "page": {
    "file": "F1_12_4_Gearhead_Labs_Automotive_Math_Encyclopedia_Universal_batch9_1.html",
-   "sha256": "b8925a19d8ce71be171326db40be052493b65f9340cab1577f4c47fa207e6c54"
+   "sha256": "784797c8ddd261cf353d59c03ae43aab27caf38b415ca1c19d267d3a336c6d3d"
   },
   "models": {
    "file": "premium/models.js",
