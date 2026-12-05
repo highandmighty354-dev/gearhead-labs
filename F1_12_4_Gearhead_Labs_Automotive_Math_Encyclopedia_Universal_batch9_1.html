@@ -10076,12 +10076,21 @@ function ghOptionLegendHTML(entry){
    (stroke5, hp2) or tag every input of one calculator (amps_wg, len_wg). In the typeset formula and its legend a trailing number is
    dropped, and a 1-4 letter underscore tag shared by 2+ inputs of the same formula is dropped, but only where the shorter name is
    unique within that formula (rpm1 and rpm2 in one formula both stay). The engine and the JS Implementation listing are unchanged. */
-function ghCleanVarNames(vars){
+function ghCleanVarNames(vars, calcId){
   const noNum = v => v.replace(/([A-Za-z])\d+$/, '$1');
+  /* A prefix or suffix tag built from the calculator id's word initials only keeps the id unique on the page
+     (cvc_q in cfm_velocity_csa, wt_uw in unsprung_weight, disp_b in bmep): drop it. One letter must be one of the initials;
+     two or more a run of them, a whole word of the id, or (3+ letters) initials in order or the start of an id word. */
+  const ini = String(calcId || '').split('_').filter(Boolean).map(w => w[0]).join('');
+  const words = String(calcId || '').split('_').filter(Boolean);
+  const inOrder = t => { let k = 0; for (const ch of ini) { if (ch === t[k]) k++; if (k === t.length) return true; } return false; };
+  const QTY = ['cca', 'afr', 'hp', 'rpm', 'et', 'wt', 'cg', 've', 'cfm', 'psi', 'mph', 'cr', 'tq'];
+  const isTag = t => !!ini && !QTY.includes(t) && (t.length === 1 ? ini.includes(t) : (ini.includes(t) || words.includes(t) || (t.length >= 3 && (inOrder(t) || words.some(w => w.length > t.length && w.startsWith(t))))));
+  const unTag = v => { let m = v.match(/^([a-z]{1,4})_(.+)$/); if (m && isTag(m[1])) return m[2]; m = v.match(/^(.+)_([a-z]{1,4})$/); if (m && isTag(m[2])) return m[1]; return v; };
   const tagCount = {};
   vars.forEach(v => { const m = noNum(v).match(/^.+_([a-z]{1,4})$/); if (m) tagCount[m[1]] = (tagCount[m[1]] || 0) + 1; });
   const cand = {};
-  vars.forEach(v => { let n = noNum(v); const m = n.match(/^(.+)_([a-z]{1,4})$/); if (m && tagCount[m[2]] >= 2) n = m[1]; cand[v] = n; });
+  vars.forEach(v => { let n = noNum(v); const m = n.match(/^(.+)_([a-z]{1,4})$/); if (m && tagCount[m[2]] >= 2) n = m[1]; else n = unTag(n); cand[v] = n; });
   const count = {}; Object.values(cand).forEach(n => { count[n] = (count[n] || 0) + 1; });
   const out = {};
   vars.forEach(v => { const n = cand[v]; if (n !== v && n.length > 0 && count[n] === 1 && !vars.includes(n)) out[v] = n; });
@@ -10098,7 +10107,7 @@ function ghFormulaBlockHTML(id, opts){
     const outputs = entry.outputs || [{ expr: entry.expr, out: entry.out, unit: entry.unit }];
     let eqLines = '';
     const rawLines = [];
-    const varMap = ghCleanVarNames(entry.vars || []);
+    const varMap = ghCleanVarNames(entry.vars || [], id);
     outputs.forEach(o => {
       let lines;
       const shown = ghApplyVarNames(o.expr, varMap);
