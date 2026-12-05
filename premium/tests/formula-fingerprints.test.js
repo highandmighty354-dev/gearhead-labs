@@ -41,7 +41,11 @@ const VERSIONED = {
   wire_gauge: { version: 'fv1-1e515343', seed: 'fv1-fd58ce46', register: 'GH-DEF-072 / migration 0412' },  // smallest AWG with area >= CM, 20 AWG to 4/0 (was half-area cut-offs, capped at 6 AWG)
   lease_vs_buy: { version: 'fv1-db442be8', seed: 'fv1-8034efb4', register: 'GH-DEF-073 / migration 0412' },  // buy net cost less the entered residual (was a hidden 40 %)
   stripe_win_margin: { version: 'fv1-261ef320', seed: 'fv1-57ece34b', register: 'GH-DEF-074 / migration 0412' },
-  christmas_tree: { version: 'fv1-f1cd1220', seed: 'fv1-3021c67d', register: 'GH-DEF-041 / migration 0412' }  // tree type option: green after first amber 0.4 s Pro / 1.5 s Sportsman; perfect RT 0.4 / 0.5 (was 0.1 x 3)  // two outputs: time margin, distance = dt x trap mph x 5280/3600 (was a fixed ~60 mph, one output)  // even lug count: PCD = measurement (across opposite studs); odd: m / sin(pi/N) (adjacent studs); whole lug count >= 3, measurement > 0
+  christmas_tree: { version: 'fv1-f1cd1220', seed: 'fv1-3021c67d', register: 'GH-DEF-041 / migration 0412' },
+  // Stage 4 (2026-12-05, owner direction "fix the known wrong answers"); migration 0413 prepared, not applied
+  ct_sway_bar: { version: 'fv1-d70a7c01', seed: 'fv1-0ea4983f', register: 'GH-DEF-049 / migration 0413' },  // roll stiffness k_bar T^2 pi/180 per degree (was k_bar arm^2/2 per radian; track had no effect)
+  ackermann_angle: { version: 'fv1-408c3d9b', seed: 'fv1-9cf285fb', register: 'GH-DEF-052 / migration 0413' },  // atan(L/(R - T/2)), new track input (was atan(L/(R - L/2)))
+  e85_blend: { version: 'fv1-97577f0f', seed: 'fv1-746ea6d9', register: 'GH-DEF-056 / migration 0413' }  // remove = V(c - t)/c with E0 refill; total after adding  // tree type option: green after first amber 0.4 s Pro / 1.5 s Sportsman; perfect RT 0.4 / 0.5 (was 0.1 x 3)  // two outputs: time margin, distance = dt x trap mph x 5280/3600 (was a fixed ~60 mph, one output)  // even lug count: PCD = measurement (across opposite studs); odd: m / sin(pi/N) (adjacent studs); whole lug count >= 3, measurement > 0
 };
 
 (async () => {

@@ -4,7 +4,7 @@
  "generated_from": {
   "catalog": {
    "file": "catalog/gearhead-catalog.json",
-   "sha256": "e17d2769eeb82e7ca77c187b6edaa6648542a35a33d3f3e336d893118fad1038"
+   "sha256": "8fea686d149bc69cdc41c5ea9f0d0f737e8f2f43981a680c03d0b3c5926eb44f"
   },
   "enrichment": {
    "file": "catalog/encyclopedia-enrichment.json",
@@ -12,7 +12,7 @@
   },
   "page": {
    "file": "F1_12_4_Gearhead_Labs_Automotive_Math_Encyclopedia_Universal_batch9_1.html",
-   "sha256": "b5f540fb390f3968c7f7240490ca709626a0615fe2278c92b45c051f884952fa"
+   "sha256": "d48397d71159afa1d375c48b3415a7fdd88a09fc1eccac4a9e748d86a2124c8b"
   },
   "models": {
    "file": "premium/models.js",
@@ -1005,11 +1005,12 @@
     }
    ],
    "former_ids": [],
-   "description": "Inside Angle = arctan[Wheelbase ÷ (Turn Radius − Wheelbase÷2)]. Proper Ackermann geometry steers the inside front wheel MORE sharply than the outside wheel in a turn, since the inside wheel follows a tighter-radius arc — this finds that correct inside-wheel angle for a given turn.",
+   "description": "Inside Angle = arctan[Wheelbase ÷ (Turn Radius − Track Width ÷ 2)], with the turn radius measured from the turn centre to the middle of the rear axle. Proper Ackermann geometry steers the inside front wheel MORE sharply than the outside wheel in a turn, since the inside wheel follows a tighter-radius arc — this finds both wheel angles for a given turn.",
    "formula": {
     "inputs": [
      "Wheelbase",
-     "Turn Radius"
+     "Turn Radius",
+     "Front Track Width"
     ],
     "outputs": [
      {
@@ -11810,6 +11811,10 @@
      },
      {
       "name": "Fuel to Remove / Replace",
+      "unit": "gal"
+     },
+     {
+      "name": "Fuel in Tank After Adding",
       "unit": "gal"
      },
      {
@@ -29620,7 +29625,7 @@
     }
    ],
    "former_ids": [],
-   "description": "Calculates a solid sway bar spring rate and its contribution to total roll stiffness. Larger diameter = much stiffer (4th power). Longer arm = softer.",
+   "description": "Calculates a solid sway bar spring rate and its contribution to total roll stiffness. Larger diameter = much stiffer (4th power). Longer arm = softer. Roll stiffness = bar rate × track width² × π/180 per degree, assuming the end links sit at the track width (motion ratio 1); links mounted inboard on the control arms give less.",
    "formula": {
     "inputs": [
      "Arm Length",
