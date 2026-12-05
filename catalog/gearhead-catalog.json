@@ -4,7 +4,7 @@
   "generated_from": {
     "page": {
       "file": "F1_12_4_Gearhead_Labs_Automotive_Math_Encyclopedia_Universal_batch9_1.html",
-      "sha256": "784797c8ddd261cf353d59c03ae43aab27caf38b415ca1c19d267d3a336c6d3d"
+      "sha256": "1279084413c44664829a134b1f39dffac363206e94217bfcc2e8810c417aa4ee"
     },
     "seed": {
       "file": "supabase/migrations/0005_reference_seed.sql",
@@ -36,16 +36,16 @@
     }
   },
   "counts": {
-    "free_public_calculators": 585,
+    "free_public_calculators": 587,
     "migrated_premium_calculators": 21,
     "premium_expansion_calculators": 137,
     "engineering_lab_tools": 14,
     "premium_only_tools": 172,
-    "premium_total_access": 757,
+    "premium_total_access": 759,
     "aliases_not_counted": 6,
     "free_by_lab": {
-      "universal": 315,
-      "gasoline": 162,
+      "universal": 316,
+      "gasoline": 163,
       "towing": 27,
       "diesel": 42,
       "ev": 39
@@ -57,16 +57,16 @@
     },
     "save": {
       "eligible": 577,
-      "excluded": 166,
+      "excluded": 168,
       "saveable": 14
     },
     "premium_expansion_validated": 151,
     "approved_future_tools": 0
   },
   "decisions": [
-    "Owner decision 2026-10-06: the 166 public calculators without a formula fingerprint are EXCLUDED from saved calculations for now (save = \"excluded\"). They stay Free and unchanged; the database already refuses them (no calculators row).",
-    "Owner decision 2026-10-06: 21 existing Free calculators are migrated to Premium, cutting the originally-proposed 70-item list to the 21 the audit actually recommended (Gearhead_Labs_Premium_Migration_AUDIT.xlsx; 49 rejected as Engineering Lab duplicates, SEO/on-ramp anchors, or workbook-arithmetic errors). Free drops from 606 to 585; the Engineering Lab (E01-E14) is unaffected. The 147-item future roadmap remains unimplemented and uncounted.",
-    "Owner decision 2026-10-07: the approved Premium Calculator Expansion has added 137 net-new Premium-only calculator(s) with no Free counterpart (no free_companion; see premium_expansion below). The original 21-calculator Free -> Premium migration above is unaffected and unchanged; Free stays at 585."
+    "Owner decision 2026-10-06: the 168 public calculators without a formula fingerprint are EXCLUDED from saved calculations for now (save = \"excluded\"). They stay Free and unchanged; the database already refuses them (no calculators row).",
+    "Owner decision 2026-10-06: 21 existing Free calculators are migrated to Premium, cutting the originally-proposed 70-item list to the 21 the audit actually recommended (Gearhead_Labs_Premium_Migration_AUDIT.xlsx; 49 rejected as Engineering Lab duplicates, SEO/on-ramp anchors, or workbook-arithmetic errors). Free drops from 606 to 587; the Engineering Lab (E01-E14) is unaffected. The 147-item future roadmap remains unimplemented and uncounted.",
+    "Owner decision 2026-10-07: the approved Premium Calculator Expansion has added 137 net-new Premium-only calculator(s) with no Free counterpart (no free_companion; see premium_expansion below). The original 21-calculator Free -> Premium migration above is unaffected and unchanged; Free stays at 587."
   ],
   "premium_migration": {
     "rule": "A Free calculator moves to Premium only from an owner-approved audit in this repository (Gearhead_Labs_Premium_Migration_AUDIT.xlsx). Each migrated calculator keeps a named Free companion as its on-ramp and stays visible (not hidden) in the Free calculator navigation with a Premium indicator.",
@@ -957,6 +957,7 @@
     {"id":"bending_stress","name":"Bending Stress","category":"UNIVERSAL / MATERIALS & STRUCTURES","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-2fd80029","registry":"GH_E1_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"bmep","name":"BMEP Calculator","category":"PERFORMANCE","lab":"gasoline","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-61847bb8","registry":"GH_LEGACY_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"bmep_from_torque","name":"BMEP from Torque","category":"GASOLINE / ENGINE THERMODYNAMICS","lab":"gasoline","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-395c3492","registry":"GH_E1_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
+    {"id":"bolt_circle_layout","name":"Bolt Circle Layout (Hole Coordinates)","category":"SHOP & MACHINING","lab":"universal","tier":"free","kind":"calculator","save":"excluded","formula":null,"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"bolt_pattern","name":"Bolt Pattern (PCD)","category":"SUSPENSION, TIRES & GEOMETRY","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-b346752d","registry":"GH_LEGACY_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"bolt_stretch","name":"Bolt Stretch / Clamp Load","category":"SHOP & MACHINING","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-8e827c77","registry":"GH_E1_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"bolt_torque_spec","name":"Bolt Torque Spec by Grade","category":"SHOP & MACHINING","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-25b1f973","registry":"GH_LEGACY_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
@@ -1224,6 +1225,7 @@
     {"id":"heat_transfer","name":"Heat Transfer","category":"UNIVERSAL / THERMAL & HVAC","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-33d63954","registry":"GH_E1_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"helicoil_size","name":"Heli-Coil / Insert Sizing","category":"SHOP & MACHINING","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-c60ea508","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"hp_aero_drag","name":"HP to Overcome Aero Drag","category":"PERFORMANCE","lab":"gasoline","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-7022a07e","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
+    {"id":"hp_eighth_mile","name":"HP from 1/8 Mile","category":"PERFORMANCE","lab":"gasoline","tier":"free","kind":"calculator","save":"excluded","formula":null,"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"hp_from_0_60","name":"HP from 0-60 Time","category":"PERFORMANCE","lab":"gasoline","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-45534896","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"hp_from_airflow","name":"HP from Head Airflow","category":"ENGINE","lab":"gasoline","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-b4301ae3","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"hp_from_boost","name":"HP Gain from Boost","category":"FORCED INDUCTION","lab":"gasoline","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-e56f15cd","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
