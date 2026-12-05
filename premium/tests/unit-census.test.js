@@ -53,7 +53,7 @@ const PAIRS = {
   'lb·ft²': ['kg·m²', LB * FT * FT]   // Batch 11c: mass moment of inertia
 };
 const NEVER_DECLARED = ['qt', 'L/min', 'm/min'];
-const N_CALCS = 743;                                                                   // 696 + Batch 11a-11c (37) + Batch 13 (4) + Batch 14 (6)
+const N_CALCS = 744;   // 696 + Batch 11a-11c (37) + Batch 13 (4) + Batch 14 (6) = 743; + hp_eighth_mile, bolt_circle_layout (2026-12-03); - insurance_estimator (retired 2026-12-05)
 
 (async () => {
   const browser = await playwright.chromium.launch({ executablePath: CHROMIUM });
