@@ -10491,9 +10491,19 @@ const GH_CALC_CONTENT = {"hp_eighth_mile": {"related": ["eighth_to_quarter", "hp
 function ghE110CalcContent(id){ return GH_CALC_CONTENT[id] || null; }
 
 function ghE110Intro(c){
+  /* Says what this tool calculates and from what, read from its registry formula (output and input labels), instead of one
+     generic sentence on every page. Also the answer to the "What does ... calculate?" FAQ and its structured data. */
   const lab=ghE110Lab(c);
   const name=ghEsc(c.name);
-  return `The ${name} is part of the Gearhead Labs ${ghEsc(lab.label)}. It is designed to answer a specific automotive-math question quickly while showing enough context to understand what the result means.`;
+  const e=(window.GH_E101_FORMULAS&&GH_E101_FORMULAS[c.id])||(window.GH_E1_FORMULAS&&GH_E1_FORMULAS[c.id])||(window.GH_LEGACY_FORMULAS&&GH_LEGACY_FORMULAS[c.id]);
+  const tidy=t=>String(t||'').replace(/\s*\([^)]*\)/g,'').replace(/\s+/g,' ').trim();
+  const list=a=>a.length<=1?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+  if(e){
+    const outs=[...new Set((e.outputs||[{out:e.out}]).map(o=>tidy(o.out)).filter(o=>o&&!/[$`{}]/.test(o)))];
+    const ins=[...new Set((e.labels||[]).map(tidy).filter(Boolean))];
+    if(outs.length) return `The ${name} calculates ${ghEsc(list(outs))}${ins.length?` from ${ghEsc(list(ins))}`:''}. Part of the Gearhead Labs ${ghEsc(lab.label)}.`;
+  }
+  return `The ${name} is part of the Gearhead Labs ${ghEsc(lab.label)}.`;
 }
 /* Single source of truth for FAQ content. ghE110FAQ() (the visible <details>
    accordion) and ghE110JsonLd() (the FAQPage structured data) both read from

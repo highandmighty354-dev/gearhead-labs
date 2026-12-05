@@ -4,7 +4,7 @@
   "generated_from": {
     "page": {
       "file": "F1_12_4_Gearhead_Labs_Automotive_Math_Encyclopedia_Universal_batch9_1.html",
-      "sha256": "9dc118f5aacda2b07f843d0cb91820c7ad100eacb822d3640c49e7e96169c1bb"
+      "sha256": "3c651d64b2fe29476436e3461c2e6a1b8842ec786811c2aa552b18b18bd003a7"
     },
     "seed": {
       "file": "supabase/migrations/0005_reference_seed.sql",
@@ -33,6 +33,10 @@
     "formula_versions_0411": {
       "file": "supabase/migrations/0411_formula_versions_gh_def_051_bolt_pattern.sql",
       "sha256": "26a035236d34147b9dd1b8658bf16095ed3f8d6da49a3fe68ebe3bd2b5db7538"
+    },
+    "formula_versions_0412": {
+      "file": "supabase/migrations/0412_formula_versions_stage2_free_repairs.sql",
+      "sha256": "db87a8cd297abdc9fc981546d89a2b2c76423bf5891792d0695de9e08b0c0dd4"
     }
   },
   "counts": {
@@ -1000,7 +1004,7 @@
     {"id":"cg_lateral","name":"CG Lateral Location","category":"CHASSIS & WEIGHT","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-b8c5437d","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"cg_longitudinal","name":"CG Longitudinal Location","category":"CHASSIS & WEIGHT","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-0829910e","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"chip_load","name":"Machining Chip Load","category":"UNIVERSAL / MANUFACTURING","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-c477a0ff","registry":"GH_E1_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
-    {"id":"christmas_tree","name":"Christmas Tree Timing","category":"DRAG RACING","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-3021c67d","registry":"GH_LEGACY_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
+    {"id":"christmas_tree","name":"Christmas Tree Timing","category":"DRAG RACING","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-f1cd1220","registry":"GH_LEGACY_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"clamp_load","name":"Fastener Clamp Load","category":"UNIVERSAL / MANUFACTURING","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-a175b546","registry":"GH_E1_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"climb_rate","name":"Vertical Climb Rate","category":"PERFORMANCE","lab":"gasoline","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-5b15ca01","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"clutch_fork_ratio","name":"Clutch Fork Ratio","category":"CLUTCH & HYDRAULICS","lab":"gasoline","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-52837a60","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
@@ -1289,7 +1293,7 @@
     {"id":"lbft_to_nm","name":"lb-ft to N·m","category":"UNIVERSAL / UNIT CONVERSIONS","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-d80504e7","registry":"GH_E101_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"lbin_to_lbft","name":"lb-in to lb-ft","category":"UNIVERSAL / UNIT CONVERSIONS","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-4ed54397","registry":"GH_E101_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"lbin_to_nm","name":"lb-in to N·m","category":"UNIVERSAL / UNIT CONVERSIONS","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-1abde029","registry":"GH_E101_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
-    {"id":"lease_vs_buy","name":"Lease vs Buy Comparison","category":"FINANCE & OWNERSHIP","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-8034efb4","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
+    {"id":"lease_vs_buy","name":"Lease vs Buy Comparison","category":"FINANCE & OWNERSHIP","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-db442be8","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"lift_force","name":"Aerodynamic Lift","category":"UNIVERSAL / AERODYNAMICS","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-efd03370","registry":"GH_E1_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"liters_to_cubic_feet","name":"Liters to Cubic Feet","category":"UNIVERSAL / UNIT CONVERSIONS","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-d95ed435","registry":"GH_E101_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"liters_to_cubic_inches","name":"Liters to Cubic Inches","category":"ENGINE","lab":"gasoline","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-15834b18","registry":"GH_E101_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
@@ -1425,7 +1429,7 @@
     {"id":"stoich_afr_blend","name":"Stoichiometric AFR Blend","category":"GASOLINE / FUEL & AIR","lab":"gasoline","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-016b11da","registry":"GH_E1_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"strain","name":"Engineering Strain","category":"UNIVERSAL / MATERIALS & STRUCTURES","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-82180edb","registry":"GH_E1_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"stress","name":"Normal Stress","category":"UNIVERSAL / MATERIALS & STRUCTURES","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-cbddb451","registry":"GH_E1_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
-    {"id":"stripe_win_margin","name":"Stripe / Win Margin Calculator","category":"DRAG RACING","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-57ece34b","registry":"GH_LEGACY_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
+    {"id":"stripe_win_margin","name":"Stripe / Win Margin Calculator","category":"DRAG RACING","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-261ef320","registry":"GH_LEGACY_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"supercharger_parasitic","name":"Supercharger Parasitic Power","category":"GASOLINE / FORCED INDUCTION","lab":"gasoline","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-47ec8b54","registry":"GH_E1_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"supercharger_speed","name":"Supercharger Speed","category":"FORCED INDUCTION","lab":"gasoline","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-2bc73844","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"surface_speed","name":"Machining Surface Speed","category":"UNIVERSAL / MANUFACTURING","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-fff71cf7","registry":"GH_E1_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
@@ -1510,7 +1514,7 @@
     {"id":"wind_et","name":"Wind Effect on ET","category":"PERFORMANCE","lab":"gasoline","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-6160bffc","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"wing_force","name":"Wing Force","category":"UNIVERSAL / AERODYNAMICS","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-49b93d3e","registry":"GH_E1_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"wire_current_capacity","name":"Wire Current Requirement","category":"UNIVERSAL / ELECTRICAL","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-8bc7b6b7","registry":"GH_E1_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
-    {"id":"wire_gauge","name":"Wire Gauge / Ampacity","category":"ELECTRICAL, FLUID & UTILITIES","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-fd58ce46","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
+    {"id":"wire_gauge","name":"Wire Gauge / Ampacity","category":"ELECTRICAL, FLUID & UTILITIES","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-1e515343","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"wmi_flow","name":"Water-Methanol Injection Flow","category":"FORCED INDUCTION","lab":"gasoline","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-1d6cfd37","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"yaw_moment","name":"Yaw Moment","category":"UNIVERSAL / VEHICLE DYNAMICS","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-987d9cc3","registry":"GH_E1_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"ac_power_factor","name":"AC Power Factor","category":"UNIVERSAL / ELECTRICAL","lab":"universal","tier":"premium","kind":"calculator","save":"excluded","formula":null,"vehicle_link":"optional","status":"current","aliases":[],"promotion":"Gearhead Labs Premium unlocks AC Power Factor — the real-power fraction behind alternator/stator loading and AC accessory circuit analysis."},

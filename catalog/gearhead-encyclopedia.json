@@ -4,7 +4,7 @@
  "generated_from": {
   "catalog": {
    "file": "catalog/gearhead-catalog.json",
-   "sha256": "a585f9d3f29acab6a9d8a721a25d22c86440569f3c11374042458dd0c7b805a8"
+   "sha256": "fa38121824cb2ddd87b36dcf198b504d8522b1e484494ad47938e0e4adf1372a"
   },
   "enrichment": {
    "file": "catalog/encyclopedia-enrichment.json",
@@ -12,7 +12,7 @@
   },
   "page": {
    "file": "F1_12_4_Gearhead_Labs_Automotive_Math_Encyclopedia_Universal_batch9_1.html",
-   "sha256": "9dc118f5aacda2b07f843d0cb91820c7ad100eacb822d3640c49e7e96169c1bb"
+   "sha256": "3c651d64b2fe29476436e3461c2e6a1b8842ec786811c2aa552b18b18bd003a7"
   },
   "models": {
    "file": "premium/models.js",
@@ -6170,10 +6170,16 @@
    "former_ids": [],
    "description": "Pro tree: all 3 ambers flash simultaneously, then green 0.4 sec later. Sportsman tree: ambers flash sequentially 0.5 sec apart, then green 0.5 sec after the last amber — giving more time to anticipate but requiring precise sequential timing.",
    "formula": {
-    "inputs": [],
+    "inputs": [
+     "Tree Type"
+    ],
     "outputs": [
      {
-      "name": "Total Tree Time to Green (Pro tree)",
+      "name": "Green Light After First Amber",
+      "unit": "sec"
+     },
+     {
+      "name": "Perfect Reaction Time",
       "unit": "sec"
      }
     ]
@@ -29409,12 +29415,17 @@
    "formula": {
     "inputs": [
      "Your Total Time (RT+ET)",
-     "Opponent Total Time (RT+ET)"
+     "Opponent Total Time (RT+ET)",
+     "Trap Speed (trailing car)"
     ],
     "outputs": [
      {
-      "name": "${win?'YOU WIN':'OPPONENT WINS'}",
+      "name": "Margin of Victory",
       "unit": "sec"
+     },
+     {
+      "name": "Margin at the Stripe",
+      "unit": "ft"
      }
     ]
    },
