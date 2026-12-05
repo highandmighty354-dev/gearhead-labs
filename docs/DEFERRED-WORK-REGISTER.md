@@ -95,6 +95,9 @@ This is the **single authoritative register** of known defects, deferred improve
 | [GH-DEF-069](#gh-def-069--a-cam-page-reached-via-another-page-shows-stale-remembered-boxes-and-writes-them-back-over-the-shared-cam) | A cam page reached via another page shows stale remembered boxes and writes them back over the shared cam | FIXED — UNVERIFIED | High | P2 |
 | [GH-DEF-070](#gh-def-070--head-flow-curve-a-remembered-flow-value-can-be-shown-and-written-back-over-newer-shared-flow-data) | Head Flow Curve: a remembered flow value can be shown and written back over newer shared flow data | OPEN | Medium | P3 |
 | [GH-DEF-071](#gh-def-071--cam-and-head-flow-pages-left-open-in-one-tab-overwrite-newer-values-saved-in-another-tab) | Cam and head-flow pages left open in one tab overwrite newer values saved in another tab | OPEN | Medium | P3 |
+| [GH-DEF-072](#gh-def-072--wire-gauge-undersizes-cable-on-high-current-circuits-and-oversizes-it-on-small-ones) | Wire Gauge undersizes cable on high-current circuits and oversizes it on small ones | FIXED — UNVERIFIED | Critical | P1 |
+| [GH-DEF-073](#gh-def-073--lease-vs-buy-subtracts-a-hidden-40--of-price-as-the-bought-cars-end-value-ignoring-the-residual-entered) | Lease vs Buy subtracts a hidden 40 % of price as the bought car's end value, ignoring the residual entered | FIXED — UNVERIFIED | High | P2 |
+| [GH-DEF-074](#gh-def-074--stripe-win-margin-converts-the-time-gap-to-distance-at-a-fixed-60-mph) | Stripe Win Margin converts the time gap to distance at a fixed ~60 mph | FIXED — UNVERIFIED | Medium | P3 |
 | [GH-IMP-001](#gh-imp-001--energy-in-ft-lb-is-labelled-nm-rather-than-j-in-metric) | Energy in ft-lb is labelled "N·m" rather than "J" in Metric | VERIFIED CLOSED | Low | P3 |
 | [GH-IMP-002](#gh-imp-002--yaw-inertia-and-polar-moment-of-inertia-ignore-the-unit-toggle) | Yaw Inertia and Polar Moment of Inertia ignore the unit toggle | DEFERRED | Low | P3 |
 | [GH-IMP-003](#gh-imp-003--hpfromspecs-could-add-the-torque-output-its-free-sibling-has) | `hp_from_specs` could add the Torque output its Free sibling has | DEFERRED | Low | P3 |
@@ -2007,6 +2010,57 @@ This is the **single authoritative register** of known defects, deferred improve
   2. Single tab: unchanged behaviour.
 - **History:** 2026-11-18 — observed during the GH-DEF-070 investigation, investigated with controlled two-tab tests and registered on the owner's instruction. Limitations: Chromium only; each case run once per build; the two not-reachable stores above were not tested.
 
+### GH-DEF-072 — Wire Gauge undersizes cable on high-current circuits and oversizes it on small ones
+- **Status:** FIXED — UNVERIFIED
+- **Severity:** Critical (a starter, winch or amplifier feed sized from the page can be about a sixth of the copper needed: overheating and fire risk)
+- **Priority:** P1
+- **Description:** `wire_gauge` (Free, "Wire Gauge / Ampacity") computed the required circular mils correctly (CM = 2 × 12.9 × I × L ÷ Vdrop) but picked the gauge from cut-offs at about half each gauge's real area (527 cmil for 20 AWG, which has 1,022) and returned 6 AWG for anything above 8,370 cmil. 200 A over 15 ft at 0.5 V needs 154,800 cmil (3/0); the page said 6 AWG (26,240 cmil). 20 A over 10 ft at 0.5 V needs 10,320 cmil (10 AWG); the page said 6 AWG. Renderer and registry row were the same.
+- **Evidence:** **Evidence class: Independently reproduced 2026-12-05** (formula read from the page and registry; values recomputed by hand against standard AWG areas).
+- **Affected:** `wire_gauge` renderer and registry row (fv1-fd58ce46).
+- **Impact:** Wrong result on the live (unreleased) Free site until released.
+- **Decision:** Repaired 2026-12-05 (owner direction 2026-12-05: "Just fix it"): the smallest standard AWG with area ≥ CM, 20 AWG to 4/0 (1/0 to 4/0 are AWG 0 to −3 in saved or exported numbers); above 4/0 no size is returned and the page says so. The page shows the selected wire's area and a note that this is voltage-drop sizing only, with ampacity to be checked separately.
+- **Dependencies:** None.
+- **Revisit:** After an authorized release: verification on the live site; migration 0412 applied before or with the release.
+- **Commits:** on `feature/calculator-pages-stage2-free` (not merged).
+- **Tests:** KA-79, KA-80 (page), KA-81 (registry); three engine self-test rows; formula-fingerprints VERSIONED. Fingerprint fv1-fd58ce46 → fv1-1e515343, row in migration 0412 (PREPARED, NOT APPLIED).
+- **Docs:** `docs/CALCULATOR-PAGE-AUDIT-2026-12-05.md` (Stage 2).
+- **Verification:** The listed known-answer cases pass on the branch and fail on `main`; full browser regression passes. After release: the calculator checked on the live site.
+- **History:** 2026-12-05 — found and repaired during calculator-page Stage 2 (Free) on the owner's direction.
+
+### GH-DEF-073 — Lease vs Buy subtracts a hidden 40 % of price as the bought car's end value, ignoring the residual entered
+- **Status:** FIXED — UNVERIFIED
+- **Severity:** High (the lease-or-buy conclusion can flip: the default case understates the bought car's end value by 5,250)
+- **Priority:** P2
+- **Description:** `lease_vs_buy` "Buy Net Cost (after equity)" subtracted a fixed 40 % of price whatever residual % was entered, while the lease side used the entered residual. Reported earlier as part of GH-ENG-021 (hypothesis, Fred-only); reproduced here from the formula.
+- **Evidence:** **Evidence class: Independently reproduced 2026-12-05** (registry and renderer read: `price_lv*0.4`).
+- **Affected:** `lease_vs_buy` renderer and registry row (fv1-8034efb4).
+- **Impact:** Wrong result on the live (unreleased) Free site until released.
+- **Decision:** Repaired 2026-12-05: the bought car is worth the entered residual at the end of the term (same assumption both ways; the loan term equals the lease term). The page note states the assumption with the value.
+- **Dependencies:** None.
+- **Revisit:** After an authorized release: verification on the live site; migration 0412 applied before or with the release.
+- **Commits:** on `feature/calculator-pages-stage2-free` (not merged).
+- **Tests:** KA-82 (registry), KA-83 (page); one engine self-test row; formula-fingerprints VERSIONED. Fingerprint fv1-8034efb4 → fv1-db442be8, migration 0412 (PREPARED, NOT APPLIED).
+- **Docs:** `docs/CALCULATOR-PAGE-AUDIT-2026-12-05.md` (Stage 2).
+- **Verification:** The listed known-answer cases pass on the branch and fail on `main`; full browser regression passes. After release: the calculator checked on the live site.
+- **History:** 2026-12-05 — found and repaired during calculator-page Stage 2 (Free) on the owner's direction.
+
+### GH-DEF-074 — Stripe Win Margin converts the time gap to distance at a fixed ~60 mph
+- **Status:** FIXED — UNVERIFIED
+- **Severity:** Medium (the distance margin is understated by about half at typical trap speeds; informational result)
+- **Priority:** P3
+- **Description:** `stripe_win_margin` converted the time margin to feet at 88 ft/s (about 60 mph) while cars cross the stripe at 100 mph or more, so 0.046 s at 128 mph (8.6 ft) showed as 4.0 ft. Its registry output label was also a raw template string (`${win?'YOU WIN':'OPPONENT WINS'}`).
+- **Evidence:** **Evidence class: Independently reproduced 2026-12-05** (renderer and registry read).
+- **Affected:** `stripe_win_margin` renderer and registry row (fv1-57ece34b).
+- **Impact:** Wrong result on the live (unreleased) Free site until released.
+- **Decision:** Repaired 2026-12-05: new input Trap Speed (trailing car, default 128 mph); distance = Δt × mph × 5280 ÷ 3600, shown as a result ("Margin at the Stripe"); registry outputs "Margin of Victory" (s) and "Margin at the Stripe" (ft).
+- **Dependencies:** None.
+- **Revisit:** After an authorized release: verification on the live site; migration 0412 applied before or with the release.
+- **Commits:** on `feature/calculator-pages-stage2-free` (not merged).
+- **Tests:** KA-84 (page), KA-85 (registry); one engine self-test row; formula-fingerprints VERSIONED. Fingerprint fv1-57ece34b → fv1-261ef320, migration 0412 (PREPARED, NOT APPLIED).
+- **Docs:** `docs/CALCULATOR-PAGE-AUDIT-2026-12-05.md` (Stage 2).
+- **Verification:** The listed known-answer cases pass on the branch and fail on `main`; full browser regression passes. After release: the calculator checked on the live site.
+- **History:** 2026-12-05 — found and repaired during calculator-page Stage 2 (Free) on the owner's direction.
+
 ## B. Deferred improvements
 
 ### GH-IMP-001 — Energy in ft-lb is labelled "N·m" rather than "J" in Metric
@@ -3121,7 +3175,7 @@ This is the **single authoritative register** of known defects, deferred improve
 - **Status:** OPEN
 - **Severity:** Unknown (not yet reproduced independently)
 - **Priority:** P2
-- **Description:** `ct_tire_temp_balance`, `injector_flow`, `injector_sizing`, `lease_vs_buy` (hidden 40 % residual). Fred's `drivetrain_loss` record is already GH-EXP-001 (expected behaviour) and is excluded.
+- **Description:** `ct_tire_temp_balance`, `injector_flow`, `injector_sizing`, `lease_vs_buy` (hidden 40 % residual). 2026-12-05: `lease_vs_buy` reproduced and repaired as GH-DEF-073; the other three remain hypotheses. Fred's `drivetrain_loss` record is already GH-EXP-001 (expected behaviour) and is excluded.
 - **Evidence:** **Evidence class: Fred-only.**
 - **Affected:** Listed calculators.
 - **Impact:** To be established when reproduced.

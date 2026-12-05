@@ -36,7 +36,11 @@ const VERSIONED = {
   rc_fuel_stint: { version: 'fv1-6d100b74', seed: 'fv1-072e823c', register: 'GH-DEF-057 / migration 0410' },  // fuel rounded up to 0.01 gal; Max Green Laps from the unrounded fuel, floored after removing floating-point noise (3.6 / 0.12 gave 29) (2026-11-20; replaced fv1-523c3d67 in the unapplied 0410)
   diesel_smoke_limit: { version: 'fv1-64771dd0', seed: 'fv1-e12aa323', register: 'GH-DEF-046 / migration 0410' },  // fuel = air / (lambda x 14.5, diesel stoichiometric AFR; owner decision 2026-11-18) (was air / lambda)
   // GH-DEF-051 (2026-12-03): the registry row was fixed at 5 lugs (m / sin(pi/5)) whatever the lug count; migration 0411 prepared, not applied
-  bolt_pattern: { version: 'fv1-b346752d', seed: 'fv1-c7d41fe1', register: 'GH-DEF-051 / migration 0411' }  // even lug count: PCD = measurement (across opposite studs); odd: m / sin(pi/N) (adjacent studs); whole lug count >= 3, measurement > 0
+  bolt_pattern: { version: 'fv1-b346752d', seed: 'fv1-c7d41fe1', register: 'GH-DEF-051 / migration 0411' },
+  // Stage 2 (2026-12-05, owner direction "make Free perfect"); migration 0412 prepared, not applied
+  wire_gauge: { version: 'fv1-1e515343', seed: 'fv1-fd58ce46', register: 'GH-DEF-072 / migration 0412' },  // smallest AWG with area >= CM, 20 AWG to 4/0 (was half-area cut-offs, capped at 6 AWG)
+  lease_vs_buy: { version: 'fv1-db442be8', seed: 'fv1-8034efb4', register: 'GH-DEF-073 / migration 0412' },  // buy net cost less the entered residual (was a hidden 40 %)
+  stripe_win_margin: { version: 'fv1-261ef320', seed: 'fv1-57ece34b', register: 'GH-DEF-074 / migration 0412' }  // two outputs: time margin, distance = dt x trap mph x 5280/3600 (was a fixed ~60 mph, one output)  // even lug count: PCD = measurement (across opposite studs); odd: m / sin(pi/N) (adjacent studs); whole lug count >= 3, measurement > 0
 };
 
 (async () => {
