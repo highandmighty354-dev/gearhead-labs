@@ -66,6 +66,28 @@ page, the catalogue, the registry, the help content and the test snapshots. Its 
 Free 587 → **586**; calculator-kind tools 745 → 744; catalogue 759 → 758; Methodology "579 of 608" → "578 of 607", "531" → "530".
 Saved calculations: none expected (the site is not public); any that exist stay in the database but can no longer be opened.
 
+## Stage 3 — Premium expansion pages (done)
+
+All 137 Premium Calculator Expansion pages now show a typeset **Formula** (top of the card, the "?" help panel and the
+"Calculation basis" card) with a symbol legend, and their own **What it is for**, **Example** and **Interpretation** text. Display only:
+no calculating code, registry expression, unit or fingerprint changed, so no formula_versions migration is needed.
+
+- Formulas: `GH_METHOD_FORMULAS` (display lines + legend), written per calculator from its renderer code and checked against its
+  header text. Multi-step models (coast-down CdA, DC fast charge, battery heat balance, motor thermal limit, regen) show their governing
+  equations; the page's own notes still carry the full method and limits.
+- Content: "What it is for" written per calculator; "Example" built from the page's own default inputs and the results it actually
+  shows (captured by rendering each page, so it cannot disagree with the calculator); "Interpretation" written per calculator.
+- The intro line now names what each of these tools calculates instead of "is part of the … Lab".
+- `dynamic_compression` (337px too wide) has a display override: DCR = (V_c + V_eff) ÷ V_c with V_eff and V_c on their own lines.
+- Renderer fix (all pages): a variable times a number keeps its multiplication dot. `N*2` used to typeset as "N2", which reads as N₂
+  (it showed on Bolt Torque Spec as "σp0.75", Stripe Win Margin as "vtrap5280" and Hydraulic Reservoir Sizing as "L12"). Textbook juxtaposition with the number first ("2N") is unchanged.
+
+Re-audit of all 744 pages after Stage 3: 0 raw code, 0 too-wide formulas, 0 page errors, 0 pages without written content, 0 unrelated
+related-tool lists; 725 pages with a typeset formula. The 19 pages left with a method note are tools with no single formula and are
+correct as they are: lookups (`resistor_color`, `drill_decimal`, `sheet_gauge`, `universal_automotive_converter`), rule-based guides
+(`nitrous_jet`, `octane_for_cr`, `ct_push_loose`, `trailer_sway`, `brake_controller_gain`, `ac_pressure`), the measured
+`head_flow_curve`, and the 8 simulators (step-by-step time simulations, documented in their own method text).
+
 ## Remaining work (per calculator)
 
 ### Stage 2 — formulas shown as code (done, see above) (7)
@@ -78,13 +100,13 @@ Saved calculations: none expected (the site is not public); any that exist stay 
 About 40 formulas; to be listed from the symbol check when Stage 2 starts. Numbered pairs that are real subscripts (rpm₁/rpm₂, r₁ r₂ r₃,
 wt_old/wt_new) stay.
 
-### Stage 3 — Premium expansion pages with no formula and template filler (137)
+### Stage 3 — Premium expansion pages with no formula and template filler (done, see above) (137)
 All 137 Premium Calculator Expansion calculators render with no Formula block, "Inputs: Calculator-specific inputs" and generic
 "What it is for / Calculation basis / Interpretation" text, contrary to the 2026-10-17 decision that formulas stay visible on Premium
 calculators. Each needs a registry row (display at least) and written content. Categories:
 BRAKES, DRIVETRAIN & GEARING, EV / CHARGING & RANGE, EV / HYBRID & ALTERNATIVE ENERGY, EV / THERMAL, GASOLINE / ENGINE AIRFLOW & VALVETRAIN, GASOLINE / FORCED INDUCTION, GASOLINE / IGNITION, HYDRAULICS, TOWING / PHYSICS, UNIVERSAL / AERODYNAMICS, UNIVERSAL / ELECTRICAL, UNIVERSAL / ENGINE MECHANICAL DESIGN, UNIVERSAL / MANUFACTURING, UNIVERSAL / MATERIALS & STRUCTURES, UNIVERSAL / NVH, UNIVERSAL / THERMAL & HVAC, UNIVERSAL / VEHICLE DYNAMICS.
 
-### Stage 3 — method note instead of a formula (27)
+### Stage 3 — method note instead of a formula (done: 8 given formulas in Stage 2, 19 correct as method notes, see above) (27)
 `resistor_color`, `ac_pressure`, `density_altitude`, `lsa_calc`, `nitrous_jet`, `octane_for_cr`, `ct_push_loose`, `drill_decimal`, `sheet_gauge`, `gear_shift_rpm_drag`, `trailer_sway`, `brake_controller_gain`, `sim_curve_editor`, `sim_acceleration`, `sim_braking`, `sim_cornering`, `sim_top_speed`, `sim_dragstrip`, `sim_gear_rpm`, `sim_weight_transfer`, `camshaft_duration`, `camshaft_ivc`, `camshaft_exhaust_events`, `camshaft_lsa`, `cam_card`, `head_flow_curve`, `universal_automotive_converter`
 
 ### Check by eye (12)
