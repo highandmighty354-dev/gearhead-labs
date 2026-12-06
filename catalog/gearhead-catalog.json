@@ -12,7 +12,7 @@
     },
     "models": {
       "file": "premium/models.js",
-      "sha256": "b58eeff2e2f2c2e176f15e8286cda9337cdb2638949dd9e4dd1fe29091ba9586"
+      "sha256": "647914c7ee8a391ffca5928496c5476ef347340800a7e088cf73652ce1f8eeca"
     },
     "engineering": {
       "file": "engineering-expansion-v1.js",
