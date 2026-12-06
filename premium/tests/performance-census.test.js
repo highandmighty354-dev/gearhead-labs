@@ -88,9 +88,13 @@ const ADDED = [
   ['power_split_device_kinematics', 'OUT|MG2 Power|kW', 'EV_POWER', 'Batch 14 final pair: MG2 power, signed (D-14-6)'],
   ['power_split_device_kinematics', 'OUT|Output Power|kW', 'EV_POWER', 'Batch 14 final pair: output power (D-14-6)'],
   ['power_split_device_kinematics', 'OUT|Electrical Path Loss|W', 'RETAIN-ACCESSORY', 'Batch 14 final pair: electrical-path loss in W (S2-1 rule)'],
+  /* 2026-12-03: HP from 1/8 Mile (free addition), classified like HP from 1/4 Mile */
+  ['hp_eighth_mile', 'OUT|Estimated Flywheel Horsepower|HP', 'ENGINE_POWER', 'free addition 2026-12-03: flywheel HP from a 1/8 mile ET, the same category as hp_quarter_mile'],
 ];
 /* inventory rows the table does not carry: [calc, kind, key, why] */
-const DROPPED = [];
+const DROPPED = [
+  ['insurance_estimator', 'IN', 'hp_ins', 'calculator retired 2026-12-05 (owner decision: a rule of thumb cannot quote insurance with useful accuracy)'],
+];
 /* rows that are drawn only in a mode the default scan does not reach: they are in the table and need not be seen. [calc, key, why] */
 const CONDITIONAL = [
   ['ohms_law', 'OUT|Power|W', 'only in the stored Solve-for-P mode'],
@@ -238,6 +242,7 @@ async function run(enginePath) {
   let unitBad = 0, valueBad = 0, retainBad = 0, seenRows = 0; const unitDetail = [], valueDetail = [], retainDetail = [];
   for (const r of INV.rows) {
     if (r.key === 'Motor Power (HP row)') continue;                       // checked with the retained rows
+    if (DROPPED.some(d => d[0] === r.calc && d[1] === r.kind && d[2] === r.key)) continue;   // dropped on purpose (retired calculators)
     const cat = r.cat; const P = POLICY[cat];
     for (const sys of ['imperial', 'metric']) {
       const ref = rowsByCombo['auto/auto/' + sys + '/' + r.calc], refRow = ref && find(ref, r);

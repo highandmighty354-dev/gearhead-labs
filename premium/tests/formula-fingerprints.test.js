@@ -36,7 +36,12 @@ const VERSIONED = {
   rc_fuel_stint: { version: 'fv1-6d100b74', seed: 'fv1-072e823c', register: 'GH-DEF-057 / migration 0410' },  // fuel rounded up to 0.01 gal; Max Green Laps from the unrounded fuel, floored after removing floating-point noise (3.6 / 0.12 gave 29) (2026-11-20; replaced fv1-523c3d67 in the unapplied 0410)
   diesel_smoke_limit: { version: 'fv1-64771dd0', seed: 'fv1-e12aa323', register: 'GH-DEF-046 / migration 0410' },  // fuel = air / (lambda x 14.5, diesel stoichiometric AFR; owner decision 2026-11-18) (was air / lambda)
   // GH-DEF-051 (2026-12-03): the registry row was fixed at 5 lugs (m / sin(pi/5)) whatever the lug count; migration 0411 prepared, not applied
-  bolt_pattern: { version: 'fv1-b346752d', seed: 'fv1-c7d41fe1', register: 'GH-DEF-051 / migration 0411' }  // even lug count: PCD = measurement (across opposite studs); odd: m / sin(pi/N) (adjacent studs); whole lug count >= 3, measurement > 0
+  bolt_pattern: { version: 'fv1-b346752d', seed: 'fv1-c7d41fe1', register: 'GH-DEF-051 / migration 0411' },
+  // Stage 2 (2026-12-05, owner direction "make Free perfect"); migration 0412 prepared, not applied
+  wire_gauge: { version: 'fv1-1e515343', seed: 'fv1-fd58ce46', register: 'GH-DEF-072 / migration 0412' },  // smallest AWG with area >= CM, 20 AWG to 4/0 (was half-area cut-offs, capped at 6 AWG)
+  lease_vs_buy: { version: 'fv1-db442be8', seed: 'fv1-8034efb4', register: 'GH-DEF-073 / migration 0412' },  // buy net cost less the entered residual (was a hidden 40 %)
+  stripe_win_margin: { version: 'fv1-261ef320', seed: 'fv1-57ece34b', register: 'GH-DEF-074 / migration 0412' },
+  christmas_tree: { version: 'fv1-f1cd1220', seed: 'fv1-3021c67d', register: 'GH-DEF-041 / migration 0412' }  // tree type option: green after first amber 0.4 s Pro / 1.5 s Sportsman; perfect RT 0.4 / 0.5 (was 0.1 x 3)  // two outputs: time margin, distance = dt x trap mph x 5280/3600 (was a fixed ~60 mph, one output)  // even lug count: PCD = measurement (across opposite studs); odd: m / sin(pi/N) (adjacent studs); whole lug count >= 3, measurement > 0
 };
 
 (async () => {
@@ -51,7 +56,15 @@ const VERSIONED = {
 
   let failures = 0; const lines = [], fail = m => { failures++; lines.push('  FAIL ' + m); };
   if (rows.length !== 577) fail(`the seed lists ${rows.length} formula versions, expected 577`);
+  /* Retired calculators (catalog/check-catalog.js RETIRED): taken off the site on an owner decision; their seed row is history, so
+     the engine must NOT describe them any more. */
+  const RETIRED = { insurance_estimator: '2026-12-05 owner decision' };
+  for (const id of Object.keys(RETIRED)) {
+    if (!rows.some(r => r.id === id)) fail(`retired ${id}: no longer in the seed (seed rows are never deleted)`);
+    else if (got[id] && !got[id].error) fail(`retired ${id}: the engine still describes it`);
+  }
   for (const r of rows) {
+    if (r.id in RETIRED) continue;
     const g = got[r.id], v = VERSIONED[r.id];
     if (!g || g.error) { fail(`${r.id}: the engine does not describe it${g && g.error ? ' (' + g.error + ')' : ''}`); continue; }
     if (g.registry !== r.registry) fail(`${r.id}: registry ${g.registry}, the seed says ${r.registry}`);
@@ -77,6 +90,6 @@ const VERSIONED = {
   if (pageErrors.length) { failures++; lines.push('PAGE ERRORS:\n' + pageErrors.slice(0, 5).join('\n')); }
   if (lines.length) console.log(lines.join('\n'));
   const same = rows.filter(r => got[r.id] && got[r.id].version === r.version).length;
-  console.log(`\nformula-fingerprint tests: ${rows.length} seed formulas checked: ${same} identical to the production seed, ${Object.keys(VERSIONED).length} recorded as corrected; ${failures} failure(s)`);
+  console.log(`\nformula-fingerprint tests: ${rows.length} seed formulas checked (${Object.keys(RETIRED).length} retired): ${same} identical to the production seed, ${Object.keys(VERSIONED).length} recorded as corrected; ${failures} failure(s)`);
   process.exit(failures ? 1 : 0);
 })();
