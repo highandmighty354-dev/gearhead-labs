@@ -75,7 +75,7 @@ rejects('self-test: pageErrors non-empty', 'st-pe-nonempty', () => H.runSelftest
   const cur = Object.fromEntries([...(src.match(/const KNOWN_BASELINE_IDS = \{([\s\S]*?)\};/) || ['', ''])[1].matchAll(/'([^']+)'\s*:\s*'([^']+)'/g)].map(m => [m[1], m[2]]));
   const reg = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'docs', 'DEFERRED-WORK-REGISTER.md'), 'utf8');
   const status = id => { const m = reg.match(new RegExp('^### ' + id + ' [^\\n]*\\n[\\s\\S]*?^- \\*\\*Status:\\*\\* ([^\\n]+)', 'm')); return m ? m[1].trim() : null; };
-  ok(Object.keys(cur).length > 0, `current KNOWN_BASELINE_IDS read from engine-selftest.js (${Object.entries(cur).map(([k, v]) => k + ' -> ' + v).join(', ')})`);
+  ok(/const KNOWN_BASELINE_IDS = \{[\s\S]*?\};/.test(src), `current KNOWN_BASELINE_IDS read from engine-selftest.js (may be empty once every Stage 1 row is repaired) (${Object.entries(cur).map(([k, v]) => k + ' -> ' + v).join(', ')})`);
   for (const [row, id] of Object.entries(STAGE1_BASELINE)) {
     const st = status(id);
     ok(cur[row] === id || (cur[row] === undefined && st !== null && st !== 'OPEN'), `Stage 1 baseline row ${row} (${id}): ${cur[row] === undefined ? 'left the current baseline; register status ' + st + ' (must exist and not be OPEN)' : 'still in the current baseline as ' + cur[row] + ' (must be ' + id + ')'}`);

@@ -88,6 +88,28 @@ correct as they are: lookups (`resistor_color`, `drill_decimal`, `sheet_gauge`, 
 (`nitrous_jet`, `octane_for_cr`, `ct_push_loose`, `trailer_sway`, `brake_controller_gain`, `ac_pressure`), the measured
 `head_flow_curve`, and the 8 simulators (step-by-step time simulations, documented in their own method text).
 
+## Stage 4 — known wrong answers (done)
+
+Owner direction 2026-12-05: fix the 17 known-answer cases that were allowed to fail (the known-open ledger). The ledger is now empty and
+all 92 Critical/High known-answer cases pass. Owner decisions (2026-12-05): sway bar motion ratio measured, not assumed; Ackermann radius to the rear-axle centreline;
+E85 refill with E0, stated on the page; blank boxes block the result.
+
+| Register | Calculator | Was | Now |
+|---|---|---|---|
+| GH-DEF-049 | Sway Bar Rate Contribution | roll stiffness k_bar × arm² ÷ 2 per radian, labelled per degree; Track Width had no effect (18,378 at defaults) | k_bar × MR² × T² × π/180 per degree, motion ratio measured: independent (link distance from lower-arm pivot ÷ arm length) or solid axle (link spacing ÷ track); 26,519 at the new defaults |
+| GH-DEF-052 | Ackermann Geometry | atan(L ÷ (R − L/2)): wheelbase where the track belongs, no track input | atan(L ÷ (R − T/2)), new Front Track Width box, R to the rear-axle centreline (stated on the label); outside angle shown too |
+| GH-DEF-056 | E85 Blend | lowering ethanol gave an E85 dilution figure (10.67 gal for 16 gal E60 → E30) | drain V(c − t)/c and refill with E0 (8.00 gal), the E0 refill stated on the page; adding shows the fuel in the tank after |
+| GH-DEF-058 | 416 calculators, 1,125 boxes | an empty or non-numeric box silently used the coded default and showed a normal result | every result withheld ("—") with a note naming the box (D4 taken as block) |
+| GH-DEF-059 | every calculator | results of 1e12 and more shown as normal (3.1e40 on Sway Bar from a typo) | withheld with a note to check the inputs; on unit-conversion pages shown with the note |
+| GH-DEF-076 (new) | Oil Clearance Flow (Premium) | diametral clearance used as the gap, one full-length leak path: 2× the model's value | radial gap, fed at mid-length leaving both sides: π D c³ Δp ÷ (24 μ L) |
+
+058 and 059 are one page guard (`ghResultGuard`, run by `renderCalc` after the page is built), so they cover every renderer however it
+prints its numbers. `vd()` records an empty box of the page being re-rendered and still returns the default internally, so no calculator
+code meets a NaN it was not written for. Sweep of all 744 calculators at their defaults: 0 false warnings, 0 page errors.
+
+Registry changes (sway bar, Ackermann, E85) have new formula versions in migration **0413, PREPARED, NOT APPLIED**. Oil Clearance Flow is a
+Premium expansion tool with no registry row, so it needs no migration.
+
 ## Remaining work (per calculator)
 
 ### Stage 2 — formulas shown as code (done, see above) (7)

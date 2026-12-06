@@ -4,7 +4,7 @@
   "generated_from": {
     "page": {
       "file": "F1_12_4_Gearhead_Labs_Automotive_Math_Encyclopedia_Universal_batch9_1.html",
-      "sha256": "b5f540fb390f3968c7f7240490ca709626a0615fe2278c92b45c051f884952fa"
+      "sha256": "969616bdcedd99a8687f176a67d636be93fa92d7b5558443a473f512e6cb7544"
     },
     "seed": {
       "file": "supabase/migrations/0005_reference_seed.sql",
@@ -37,6 +37,10 @@
     "formula_versions_0412": {
       "file": "supabase/migrations/0412_formula_versions_stage2_free_repairs.sql",
       "sha256": "db87a8cd297abdc9fc981546d89a2b2c76423bf5891792d0695de9e08b0c0dd4"
+    },
+    "formula_versions_0413": {
+      "file": "supabase/migrations/0413_formula_versions_stage4_known_wrong_answers.sql",
+      "sha256": "bba954e7da1b9f32503e2e1eddafb9db9961fe41cd550f4c10262ca8a9bce536"
     }
   },
   "counts": {
@@ -934,7 +938,7 @@
     {"id":"ac_pressure","name":"A/C Pressure/Temp Chart","category":"ELECTRICAL, FLUID & UTILITIES","lab":"universal","tier":"free","kind":"calculator","save":"excluded","formula":null,"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"ac_vent_temp","name":"A/C Vent Temp Differential","category":"ELECTRICAL, FLUID & UTILITIES","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-b06c5e73","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"ackermann","name":"Ackermann Steering Angle","category":"SUSPENSION, TIRES & GEOMETRY","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-4e85410d","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
-    {"id":"ackermann_angle","name":"Ackermann Geometry","category":"UNIVERSAL / VEHICLE DYNAMICS","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-9cf285fb","registry":"GH_E1_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
+    {"id":"ackermann_angle","name":"Ackermann Geometry","category":"UNIVERSAL / VEHICLE DYNAMICS","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-408c3d9b","registry":"GH_E1_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"aero_balance","name":"Aero Balance","category":"UNIVERSAL / AERODYNAMICS","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-6c77e4b8","registry":"GH_E1_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"aero_hp","name":"Aerodynamic Horsepower","category":"UNIVERSAL / AERODYNAMICS","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-0a378576","registry":"GH_E1_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"afr_from_lambda","name":"AFR from Lambda","category":"GASOLINE / FUEL & AIR","lab":"gasoline","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-cd1a705e","registry":"GH_E1_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
@@ -1043,7 +1047,7 @@
     {"id":"ct_panhard_roll","name":"Panhard Bar / Roll Center Effect","category":"CIRCLE TRACK","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-406e6533","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"ct_push_loose","name":"Push / Loose Diagnosis","category":"CIRCLE TRACK","lab":"universal","tier":"free","kind":"calculator","save":"excluded","formula":null,"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"ct_spring_split","name":"Spring Split & Roll Stiffness","category":"CIRCLE TRACK","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-bf6e683c","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
-    {"id":"ct_sway_bar","name":"Sway Bar Rate Contribution","category":"CIRCLE TRACK","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-0ea4983f","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
+    {"id":"ct_sway_bar","name":"Sway Bar Rate Contribution","category":"CIRCLE TRACK","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-1fe0b76a","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"ct_tire_temp_balance","name":"Tire Temp Balance","category":"CIRCLE TRACK","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-c5c21cca","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"ct_track_bar_adj","name":"Track Bar Adjustment Effect","category":"CIRCLE TRACK","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-c9cc133b","registry":"GH_LEGACY_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"ct_wedge_bite","name":"Wedge / Bite Calculator","category":"CIRCLE TRACK","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-eaeb228c","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
@@ -1119,7 +1123,7 @@
     {"id":"dual_spring_rate","name":"Dual / Helper Spring Rate","category":"SUSPENSION, TIRES & GEOMETRY","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-1ac5a4fe","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"dynamic_pressure","name":"Dynamic Pressure","category":"UNIVERSAL / AERODYNAMICS","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-4bedfdea","registry":"GH_E1_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"dyno_correction","name":"Dyno HP Correction (SAE)","category":"ENVIRONMENT & DYNO","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-4f91f1dc","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
-    {"id":"e85_blend","name":"E85 Ethanol Blend","category":"FUEL, AIR & EXHAUST","lab":"gasoline","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-746ea6d9","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
+    {"id":"e85_blend","name":"E85 Ethanol Blend","category":"FUEL, AIR & EXHAUST","lab":"gasoline","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-97577f0f","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"e85_fuel_multiplier","name":"E85 Fuel-Flow Multiplier","category":"GASOLINE / FUEL & AIR","lab":"gasoline","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-5998e825","registry":"GH_E1_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"effective_gear_ratio","name":"Effective Gear Ratio (Tires)","category":"SUSPENSION, TIRES & GEOMETRY","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-ecc06586","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"effective_rocker_ratio","name":"VALVETRAIN · Effective Rocker Ratio","category":"GASOLINE / ENGINE AIRFLOW & VALVETRAIN","lab":"gasoline","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-aa0514cf","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},

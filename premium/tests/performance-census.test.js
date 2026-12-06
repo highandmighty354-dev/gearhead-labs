@@ -47,6 +47,9 @@ const ADDED = [
     [c, 'OUT|Engine curve peak|lb-ft', 'ENGINE_TORQUE', 'the "peak X lb-ft @ rpm" line of the Engine Curve block - literal text outside the result helpers'],
     [c, 'OUT|Engine curve peak|HP', 'ENGINE_POWER', 'the same line when the curve is a power curve (reachable only through window._ghmCurveMode, see GH-DEF-029)'],
   ]),
+  /* 2026-12-05: the Universal Unit Converter's answer is now filled in the same render pass (it used to arrive on a timer, after the census read the page), so its
+     torque and power results are seen and classified: user-chosen units, shown exactly as converted (RETAIN-CONVERTER). */
+  ...['lb-ft', 'lb-in', 'Nm', 'W', 'kW', 'HP', 'PS'].map(u => ['universal_automotive_converter', `OUT|Converted Value|${u}`, 'RETAIN-CONVERTER', 'Universal Unit Converter result in a torque or power unit the person chose']),
   /* Batch 11a (2026-10-14): new calculators, classified when they were written */
   ['chassis_torsional_stiffness', 'OUT|Applied Torque|lb-ft', 'RETAIN-COMPONENT', 'Batch 11a: the couple a torsion rig applies to a chassis, a structural test moment'],
   ['press_fit_interference', 'OUT|Torque Capacity|lb-ft', 'DRIVELINE_TORQUE', 'Batch 11a: the slip torque of a hub pressed on a shaft'],
@@ -105,7 +108,7 @@ const CONDITIONAL = [
 const HELPERLESS = [
   ['bsfc', 'OUT|BSFC|lb/hp-hr', 'BSFC result drawn by hand-written markup (RETAIN-BSFC)'],
   ...['btu_hr_to_kw|OUT|kW|kW', 'hp_to_kw|OUT|kW|kW', 'hp_to_ps|OUT|PS|PS', 'kw_to_hp|OUT|Horsepower|HP', 'lbft_to_lbin|OUT|lb-in|lb-in', 'lbft_to_nm|OUT|N·m|N·m', 'lbin_to_lbft|OUT|lb-ft|lb-ft',
-      'lbin_to_nm|OUT|N·m|N·m', 'nm_to_lbft|OUT|lb-ft|lb-ft', 'nmm_to_lbft|OUT|Torque|lb-in', 'ps_to_hp|OUT|Horsepower|HP'].map(k => { const [c, ...r] = k.split('|'); return [c, r.join('|'), 'converter output drawn by the converter renderer (RETAIN-CONVERTER)']; }),
+      'lbin_to_nm|OUT|N·m|N·m', 'nm_to_lbft|OUT|lb-ft|lb-ft', 'nmm_to_lbft|OUT|Torque|lb-in', 'ps_to_hp|OUT|Horsepower|HP', 'universal_automotive_converter|OUT|Converted Value|lb-ft', 'universal_automotive_converter|OUT|Converted Value|lb-in', 'universal_automotive_converter|OUT|Converted Value|Nm', 'universal_automotive_converter|OUT|Converted Value|W', 'universal_automotive_converter|OUT|Converted Value|kW', 'universal_automotive_converter|OUT|Converted Value|HP', 'universal_automotive_converter|OUT|Converted Value|PS'].map(k => { const [c, ...r] = k.split('|'); return [c, r.join('|'), 'converter output drawn by the converter renderer (RETAIN-CONVERTER)']; }),
 ];
 
 const approx = (got, want, rel, abs = 0) => within(got, want, abs + rel * Math.abs(want)); // GH-DEF-037: guarded
