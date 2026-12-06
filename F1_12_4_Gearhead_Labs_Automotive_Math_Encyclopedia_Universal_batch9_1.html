@@ -7433,6 +7433,9 @@ function renderCalc(id, scroll=true){
     try { container.innerHTML = fn(); } finally { window.GH_RENDER_REPEAT = false; }
   }
   CONTAINER_CALC = id; CONTAINER_SYSTEM = UNIT.system;
+  /* The Universal Unit Converter fills its answer from a zero-delay timer after the page is built, so for a moment (longer on a busy machine) the page had no
+     result and anything reading it then saw none (toggle-sweep / label-consistency flakes). Fill it now, in the same pass; the timer still runs and is harmless. */
+  if(id==='universal_automotive_converter' && typeof window.ghE101DoUniversal==='function' && document.getElementById('e101_universal_out')){ try { window.ghE101DoUniversal(); } catch(e) {} }
   ghResultGuard(container, id);   // GH-DEF-058 / GH-DEF-059   // the page now on screen, and the system its text is displayed in
 
   // Snapshot has now been consumed by field(); restore the caller's prior
