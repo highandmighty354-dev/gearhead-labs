@@ -1874,7 +1874,7 @@ function ghResultGuard(container, id){
     if(huge) notes.push(conv?'This number is extremely large. Check the value you typed.':'A result came out at a trillion or more, which no real part or vehicle reaches, so it is not shown. Check the values you typed.');
   }
   if(notes.length){
-    const n=document.createElement('div'); n.className='gh-invalid-result field-warning-text'; n.setAttribute('role','status'); n.textContent='\u26a0 '+notes.join(' ');
+    const n=document.createElement('div'); n.className='gh-invalid-result field-warning-text'; n.setAttribute('role','status'); n.style.gridColumn='1 / -1'; n.textContent='\u26a0 '+notes.join(' ');
     const first=container.querySelector('.result-box, .mini-result, .sim-stat, .cam-events-grid');
     if(first&&first.parentNode) first.parentNode.insertBefore(n, first); else (container.querySelector('.calc-body')||container).appendChild(n);
   }

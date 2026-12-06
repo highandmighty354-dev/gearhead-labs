@@ -4,7 +4,7 @@
   "generated_from": {
     "page": {
       "file": "F1_12_4_Gearhead_Labs_Automotive_Math_Encyclopedia_Universal_batch9_1.html",
-      "sha256": "d48397d71159afa1d375c48b3415a7fdd88a09fc1eccac4a9e748d86a2124c8b"
+      "sha256": "02cf50de17ca6fa6fecc4eab0701023dac4732f25d628d28083922fc42a51329"
     },
     "seed": {
       "file": "supabase/migrations/0005_reference_seed.sql",
