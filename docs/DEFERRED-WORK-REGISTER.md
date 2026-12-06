@@ -74,7 +74,7 @@ This is the **single authoritative register** of known defects, deferred improve
 | [GH-DEF-048](#gh-def-048--cranking-compression-measures-ivc-from-tdc-and-inverts-the-trapped-stroke) | Cranking Compression measures IVC from TDC and inverts the trapped stroke | FIXED — UNVERIFIED | Critical | P1 |
 | [GH-DEF-049](#gh-def-049--sway-bar-roll-stiffness-uses-arm-length-for-track-misses-raddeg-track-width-has-no-effect) | Sway Bar roll stiffness uses arm length for track, misses rad→deg; Track Width has no effect | OPEN | Critical | P1 |
 | [GH-DEF-050](#gh-def-050--wet-bulb-evaluates-stull-2011-with-f-where-the-formula-needs-c) | Wet Bulb evaluates Stull (2011) with °F where the formula needs °C | FIXED — UNVERIFIED | Critical | P1 |
-| [GH-DEF-051](#gh-def-051--bolt-pattern-4-lug-8-lug-and-fallback-branches-contradict-the-pages-own-measuring-rule) | Bolt Pattern: 4-lug, 8-lug and fallback branches contradict the page's own measuring rule | OPEN | High | P1 |
+| [GH-DEF-051](#gh-def-051--bolt-pattern-4-lug-8-lug-and-fallback-branches-contradict-the-pages-own-measuring-rule) | Bolt Pattern: 4-lug, 8-lug and fallback branches contradict the page's own measuring rule | FIXED — UNVERIFIED | High | P1 |
 | [GH-DEF-052](#gh-def-052--ackermann-angle-uses-wheelbase--2-in-place-of-track-width-and-has-no-track-input) | Ackermann Angle uses wheelbase ÷ 2 in place of track width and has no track input | OPEN | Critical | P2 |
 | [GH-DEF-053](#gh-def-053--fuel-line-pressure-loss-divides-roughness-in-inches-by-diameter-in-metres) | Fuel Line Pressure Loss divides roughness in inches by diameter in metres | FIXED — UNVERIFIED | Critical | P1 |
 | [GH-DEF-054](#gh-def-054--simulators-air-density-holds-a-slugft-value-labelled-lbft-and-is-divided-by-32174-again) | Simulators: air density holds a slug/ft³ value labelled lb/ft³ and is divided by 32.174 again | FIXED — UNVERIFIED | Critical | P1 |
@@ -1618,22 +1618,24 @@ This is the **single authoritative register** of known defects, deferred improve
   2026-11-18 — repaired in Stage 2 (7635946). 85 °F / 50 %: 69.6 → 71.3 °F; 110 / 10 %: 58.9 → 68.8 °F; 60 / 30 %: 41.0 → 45.4 °F (Metric: 20.89 → 21.83 °C). Red/green: the listed cases fail on `main` `b58e1f0` (the engine the live site serves, deployment `d25afa2`) and pass on 7635946; isolation: going from the previous commit to 7635946 changes only these cases. Regression on the branch head (ceeb32c): all 51 suites of `run-browser-tests.sh` pass (the 2-hour run was stopped by its time limit inside validation-units-imp018 after its 68,776 checks passed; that suite was re-run on its own, mutants included, exit 0; encyclopedia and known-answer were run separately, exit 0), `run-tests.sh` passes (schema contract 26/26), whole-engine before/after diff of 749 calculators in both unit systems shows only the repaired pages changed. Not VERIFIED CLOSED: not merged or released; live verification outstanding.
 
 ### GH-DEF-051 — Bolt Pattern: 4-lug, 8-lug and fallback branches contradict the page's own measuring rule
-- **Status:** OPEN
+- **Status:** FIXED — UNVERIFIED
 - **Severity:** High (default 5-lug is correct; the common 4- and 8-lug paths are wrong)
 - **Priority:** P1
 - **Description:** The page says measure across opposite studs for even counts (PCD = measurement) and adjacent studs for odd counts (PCD = m / sin(π/N)). The code divides 4-lug by sin 45°, 8-lug by sin 22.5°, and other counts by 2·sin(π/N) (half the adjacent-chord value).
 - **Evidence:** **Evidence class: Independently reproduced (engine executed + independent mathematics, 2026-11-09/10).** engine `F1_12_4_…batch9_1.html` at `main` `d25afa2` (unchanged since `f949cab`, 2026-11-01; live build `v=20261101-0100`). 4-lug 4.5: 6.364 vs 4.500; 8-lug 6.5: 16.985 vs 6.500; 10-lug 3.0: 4.854 vs 3.000. Controls correct today: 5-lug 7.656, 6-lug 5.500. Source L3978–3985.
 - **Affected:** `bolt_pattern`.
 - **Impact:** Wrong PCD for common 4- and 8-lug wheels.
-- **Decision:** Recorded only. No formula may change before Stage 2 is authorised; the repair is designed and reviewed then.
+- **Decision:** Recorded only. No formula may change before Stage 2 is authorised; the repair is designed and reviewed then. Repaired 2026-12-03 (owner authorization of 2026-12-03): renderer and registry row now apply the page's own rule to every lug count: even count, PCD = the measurement; odd count, PCD = m / sin(π/N). Valid only for a whole lug count of at least 3 and a measurement above zero (otherwise no number is shown). The registry row had been m / sin(π/5) for every lug count, so a saved calculation was also wrong for 4, 8 and 10 lugs (4.5 in on 4 lugs gave 7.656). A note under the result tells the user which measurement to take for the lug count entered; "In plain language" notes added under the formula. Header text, worked example and the 5-lug default (7.656 in) unchanged.
 - **Dependencies:** None.
-- **Revisit:** Stage 2 (calculator repairs), on owner authorisation.
-- **Commits:** None (test only: 3b4268a).
-- **Tests:** `premium/tests/known-answer-critical.test.js` cases KA-18, KA-19, KA-20 (failing, in the known-open ledger `premium/tests/data/known-answer-open.json`).
+- **Revisit:** After an authorized release: verification on the live site. Production `formula_versions` row: migration 0411 (prepared, not applied) must be applied before or with the release, as 0409 and 0410.
+- **Commits:** on `fix/gh-def-051-bolt-pattern` (not merged). Formula version fv1-c7d41fe1 → fv1-b346752d: row in `supabase/migrations/0411_formula_versions_gh_def_051_bolt_pattern.sql` (PREPARED, NOT APPLIED). Earlier: test only, 3b4268a.
+- **Tests:** `premium/tests/known-answer-critical.test.js` cases KA-18, KA-19, KA-20 (page) and KA-75 to KA-78 (new: registry path, `GH_ENGINE.calculate`): pass (KA-18 to 20 removed from the known-open ledger; KA-18 to 20 and KA-75 to 77 fail on `main` `c0fb1f1`, controls C1, C2 and KA-78 pass on both); `premium/tests/formula-fingerprints.test.js` (VERSIONED); five new engine self-test rows (3-, 4-, 5-, 6- and 8-lug).
 - **Docs:** `docs/STAGE-1-TEST-INTEGRITY.md`; Phase 0 baseline.
 - **Verification:** 1. Even counts return the measurement; odd counts m / sin(π/N); the two controls stay green.
   The listed known-answer cases pass and are removed from the ledger in the same change; full browser regression passes.
+  After release: the calculator checked on the live site.
 - **History:** 2026-11-10 — recorded from the Phase 0 baseline (owner-accepted 2026-11-10) and the independent verification of the Nov 9 calculator audit ("Fred" register); known-answer cases added (red on today's engine; green against a temporary corrected copy, `premium/tests/proof/red-green.js`).
+  2026-12-03 — repaired on `fix/gh-def-051-bolt-pattern` (owner authorization 2026-12-03); found again while comparing the 2025 RaceCalculatorPro prototype with the current catalogue.
 
 ### GH-DEF-052 — Ackermann Angle uses wheelbase ÷ 2 in place of track width and has no track input
 - **Status:** OPEN

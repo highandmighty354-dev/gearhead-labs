@@ -142,6 +142,10 @@ const CASES = [
   { id: 'KA-20', reg: 'GH-DEF-051', calc: 'bolt_pattern', edit: { lugs: 10, meas: 3.0 }, row: 'Bolt Circle', want: 3.0, tol: 0.002, why: '10-lug (fallback branch) opposite studs: PCD = 3.000 in' },
   { id: 'KA-C1', reg: null, calc: 'bolt_pattern', edit: { lugs: 5, meas: 4.5 }, row: 'Bolt Circle', want: 4.5 / Math.sin(Math.PI / 5), tol: 0.002, why: 'control (correct today): 5-lug adjacent studs, PCD = 7.656 in' },
   { id: 'KA-C2', reg: null, calc: 'bolt_pattern', edit: { lugs: 6, meas: 5.5 }, row: 'Bolt Circle', want: 5.5, tol: 0.002, why: 'control (correct today): 6-lug opposite studs, PCD = 5.500 in' },
+  { id: 'KA-75', reg: 'GH-DEF-051', kind: 'api', calc: 'bolt_pattern', inputs: { lugs: 4, meas: 4.5 }, out: 'bolt_circle_diameter_pcd', want: 4.5, tol: 1e-9, why: 'registry: 4-lug opposite studs, PCD = 4.500 in (the row was m / sin(pi/5) for every lug count: 7.656)' },
+  { id: 'KA-76', reg: 'GH-DEF-051', kind: 'api', calc: 'bolt_pattern', inputs: { lugs: 8, meas: 6.5 }, out: 'bolt_circle_diameter_pcd', want: 6.5, tol: 1e-9, why: 'registry: 8-lug opposite studs, PCD = 6.500 in' },
+  { id: 'KA-77', reg: 'GH-DEF-051', kind: 'api', calc: 'bolt_pattern', inputs: { lugs: 3, meas: 3.464 }, out: 'bolt_circle_diameter_pcd', want: +(3.464 / Math.sin(Math.PI / 3)).toFixed(3), tol: 1e-9, why: 'registry: 3-lug adjacent studs, PCD = m / sin(60 deg) = 4.000 in (rounded to 0.001 as the page shows)' },
+  { id: 'KA-78', reg: 'GH-DEF-051', kind: 'api', calc: 'bolt_pattern', inputs: { lugs: 5, meas: 4.5 }, out: 'bolt_circle_diameter_pcd', want: +(4.5 / Math.sin(Math.PI / 5)).toFixed(3), tol: 1e-9, why: 'registry: 5-lug adjacent studs unchanged, PCD = 7.656 in' },
   // RC-08 / GH-DEF-052 ackermann_angle — PROVISIONAL CONVENTION, OWNER APPROVAL REQUIRED (Phase 0 decision D7, still open; not the D7 of the ENG-014 proposal).
   // Expected value assumes Turn Radius R is measured from the turn centre to the MIDPOINT OF THE REAR AXLE (rear-axle centreline), T = front track between wheel
   // centres: inside angle = atan(L / (R - T/2)). "Vehicle centreline" alone is not enough: 300 in to the front-axle midpoint gives 23.37 deg, not 21.80 deg.
