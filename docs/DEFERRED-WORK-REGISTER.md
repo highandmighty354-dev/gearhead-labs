@@ -1375,7 +1375,7 @@ This is the **single authoritative register** of known defects, deferred improve
   - this changes a production-seeded fingerprint, so it needs a reviewed `formula_versions` migration, as for GH-ENG-014 / 0408 and for 0409 (the Fuel Pump row, applied to production on 2026-10-22).
 - **Dependencies:** A formula-version migration (owner authorization).
 - **Revisit:** With the next formula-version migration.
-- **Commits:** on `feature/calculator-pages-stage2-free` (not merged). Formula version fv1-3021c67d → fv1-f1cd1220, row in migration 0412 (PREPARED, NOT APPLIED).
+- **Commits:** on `feature/calculator-pages-stage2-free` (not merged). Formula version fv1-3021c67d → fv1-f1cd1220, row in migration 0412 (applied to production 2026-12-06 on the owner\'s direction).
 - **Tests:** KA-86, KA-87 (registry), KA-88 (page); two engine self-test rows; formula-fingerprints VERSIONED.
 - **Docs:** This entry.
 - **Verification:**
@@ -1592,9 +1592,9 @@ This is the **single authoritative register** of known defects, deferred improve
 - **Impact:** Roll stiffness 3.5× low; a dead input.
 - **Decision:** Repaired 2026-12-05 (owner direction 2026-12-05: fix the known wrong answers), with the motion ratio MEASURED, not assumed (owner direction 2026-12-05: "end links at the track width is impossible, we need a measurement input"). New Suspension Type box: independent, MR = end-link mount distance from the lower-arm inner pivot ÷ lower-arm length (two new boxes); solid axle, MR = end-link spacing ÷ track width (new box). Roll stiffness = bar rate × MR² × T² × π/180 per degree; the page shows the motion ratio. Track Width now changes the result.
 - **Dependencies:** None.
-- **Revisit:** After an authorized release: verification on the live site; migration 0413 applied before or with the release.
-- **Commits:** on `feature/stage4-known-wrong-answers` (not merged).
-- **Tests:** KA-13 (MR = 1), KA-14 pass and are removed from the known-open ledger; KA-89 (MR = 9/14, 26,519) added; solid-axle path checked by hand (40 in spacing on a 60 in track: 28,520); formula-fingerprints VERSIONED. Fingerprint fv1-0ea4983f → fv1-1fe0b76a, row in migration 0413 (PREPARED, NOT APPLIED).
+- **Revisit:** After an authorized release: verification on the live site; migration 0413 applied to production 2026-12-06.
+- **Commits:** merged to `main` 2026-12-06 (PR #40).
+- **Tests:** KA-13 (MR = 1), KA-14 pass and are removed from the known-open ledger; KA-89 (MR = 9/14, 26,519) added; solid-axle path checked by hand (40 in spacing on a 60 in track: 28,520); formula-fingerprints VERSIONED. Fingerprint fv1-0ea4983f → fv1-1fe0b76a, row in migration 0413 (applied to production 2026-12-06 on the owner\'s direction).
 - **Docs:** `docs/STAGE-1-TEST-INTEGRITY.md`; Phase 0 baseline.
 - **Verification:** 1. Defaults give 64,170 lb·in/deg (±0.5 %). 2. Roll stiffness changes with Track Width.
   The listed known-answer cases pass and are removed from the ledger in the same change; full browser regression passes.
@@ -1631,8 +1631,8 @@ This is the **single authoritative register** of known defects, deferred improve
 - **Impact:** Wrong PCD for common 4- and 8-lug wheels.
 - **Decision:** Recorded only. No formula may change before Stage 2 is authorised; the repair is designed and reviewed then. Repaired 2026-12-03 (owner authorization of 2026-12-03): renderer and registry row now apply the page's own rule to every lug count: even count, PCD = the measurement; odd count, PCD = m / sin(π/N). Valid only for a whole lug count of at least 3 and a measurement above zero (otherwise no number is shown). The registry row had been m / sin(π/5) for every lug count, so a saved calculation was also wrong for 4, 8 and 10 lugs (4.5 in on 4 lugs gave 7.656). A note under the result tells the user which measurement to take for the lug count entered; "In plain language" notes added under the formula. Header text, worked example and the 5-lug default (7.656 in) unchanged.
 - **Dependencies:** None.
-- **Revisit:** After an authorized release: verification on the live site. Production `formula_versions` row: migration 0411 (prepared, not applied) must be applied before or with the release, as 0409 and 0410.
-- **Commits:** on `fix/gh-def-051-bolt-pattern` (not merged). Formula version fv1-c7d41fe1 → fv1-b346752d: row in `supabase/migrations/0411_formula_versions_gh_def_051_bolt_pattern.sql` (PREPARED, NOT APPLIED). Earlier: test only, 3b4268a.
+- **Revisit:** After an authorized release: verification on the live site. Production `formula_versions` row: migration 0411 applied to production 2026-12-06 on the owner's direction, as 0409 and 0410.
+- **Commits:** merged to `main` 2026-12-06 (PR #35). Formula version fv1-c7d41fe1 → fv1-b346752d: row in `supabase/migrations/0411_formula_versions_gh_def_051_bolt_pattern.sql` (applied to production 2026-12-06). Earlier: test only, 3b4268a.
 - **Tests:** `premium/tests/known-answer-critical.test.js` cases KA-18, KA-19, KA-20 (page) and KA-75 to KA-78 (new: registry path, `GH_ENGINE.calculate`): pass (KA-18 to 20 removed from the known-open ledger; KA-18 to 20 and KA-75 to 77 fail on `main` `c0fb1f1`, controls C1, C2 and KA-78 pass on both); `premium/tests/formula-fingerprints.test.js` (VERSIONED); five new engine self-test rows (3-, 4-, 5-, 6- and 8-lug).
 - **Docs:** `docs/STAGE-1-TEST-INTEGRITY.md`; Phase 0 baseline.
 - **Verification:** 1. Even counts return the measurement; odd counts m / sin(π/N); the two controls stay green.
@@ -1651,9 +1651,9 @@ This is the **single authoritative register** of known defects, deferred improve
 - **Impact:** Inside angle off by about −9 % to +9 % at the defaults (+8.7 % against the rear-axle-midpoint value, −9.4 % against the outside-front-wheel value, −2.2 % against the outside-rear-wheel value), more on other geometry.
 - **Decision:** Repaired 2026-12-05 (owner direction 2026-12-05: fix the known wrong answers), with the recommended convention for D7: Turn Radius measured to the rear-axle centreline (midpoint of the rear axle), stated on the input label. New Front Track Width input; inside angle = atan(L/(R − T/2)); the page also shows the outside angle atan(L/(R + T/2)). Owner may still overrule D7.
 - **Dependencies:** None.
-- **Revisit:** After an authorized release: verification on the live site; migration 0413 applied before or with the release.
-- **Commits:** on `feature/stage4-known-wrong-answers` (not merged).
-- **Tests:** KA-21 passes and is removed from the known-open ledger; the engine self-test row passes and is removed from the self-test baseline; formula-fingerprints VERSIONED. Fingerprint fv1-9cf285fb → fv1-408c3d9b, row in migration 0413 (PREPARED, NOT APPLIED).
+- **Revisit:** After an authorized release: verification on the live site; migration 0413 applied to production 2026-12-06.
+- **Commits:** merged to `main` 2026-12-06 (PR #40).
+- **Tests:** KA-21 passes and is removed from the known-open ledger; the engine self-test row passes and is removed from the self-test baseline; formula-fingerprints VERSIONED. Fingerprint fv1-9cf285fb → fv1-408c3d9b, row in migration 0413 (applied to production 2026-12-06 on the owner\'s direction).
 - **Docs:** `docs/STAGE-1-TEST-INTEGRITY.md`; Phase 0 baseline.
 - **Verification:** 1. A Track Width input exists; 108 / 300 / 60 gives the approved-convention value. 2. Self-test row passes and is removed from the baseline. 3. Registry change via the formula-version path (D9).
   The listed known-answer cases pass and are removed from the ledger in the same change; full browser regression passes.
@@ -1731,9 +1731,9 @@ This is the **single authoritative register** of known defects, deferred improve
 - **Impact:** Wrong blend when lowering ethanol content.
 - **Decision:** Repaired 2026-12-05 (owner direction 2026-12-05: fix the known wrong answers), with the recommended convention: refill with ethanol-free gasoline (E0). Fuel to Remove = V(c − t)/c; the page says E10 refill needs a little more. The add branch now shows the fuel in the tank after adding and tells the user to check the tank holds it.
 - **Dependencies:** None.
-- **Revisit:** After an authorized release: verification on the live site; migration 0413 applied before or with the release.
-- **Commits:** on `feature/stage4-known-wrong-answers` (not merged).
-- **Tests:** KA-30 passes and is removed from the known-open ledger; formula-fingerprints VERSIONED. Fingerprint fv1-746ea6d9 → fv1-97577f0f, row in migration 0413 (PREPARED, NOT APPLIED).
+- **Revisit:** After an authorized release: verification on the live site; migration 0413 applied to production 2026-12-06.
+- **Commits:** merged to `main` 2026-12-06 (PR #40).
+- **Tests:** KA-30 passes and is removed from the known-open ledger; formula-fingerprints VERSIONED. Fingerprint fv1-746ea6d9 → fv1-97577f0f, row in migration 0413 (applied to production 2026-12-06 on the owner\'s direction).
 - **Docs:** `docs/STAGE-1-TEST-INTEGRITY.md`; Phase 0 baseline.
 - **Verification:** 1. Remove branch gives V(c − t)/c for the approved refill fuel. 2. The add branch states or checks capacity.
   The listed known-answer cases pass and are removed from the ledger in the same change; full browser regression passes.
@@ -1771,7 +1771,7 @@ This is the **single authoritative register** of known defects, deferred improve
 - **Decision:** Repaired 2026-12-05 (owner direction 2026-12-05: fix the known wrong answers), decision D4 taken as BLOCK: a box read through vd() that is empty or holds no number withholds every result on the page ("—") and a note names the box. vd() still returns the default internally so no renderer meets an unexpected NaN; the page guard (ghResultGuard, run by renderCalc after the page is built) does the withholding. Only boxes of the page being re-rendered count. Zero stays valid. Sweep of all 744 calculators at their defaults: 0 false warnings.
 - **Dependencies:** Owner decision D4.
 - **Revisit:** After an authorized release: verification on the live site.
-- **Commits:** on `feature/stage4-known-wrong-answers` (not merged).
+- **Commits:** merged to `main` 2026-12-06 (PR #40).
 - **Tests:** KA-32 to KA-40 pass and are removed from the known-open ledger; controls KA-C3, KA-C4 still pass.
 - **Docs:** `docs/STAGE-1-TEST-INTEGRITY.md`; Phase 0 baseline.
 - **Verification:** 1. Blank or non-numeric REQUIRED inputs give no number, with a message, on every affected calculator (battery re-run: 0). 2. Zero stays valid where the model allows.
@@ -1790,7 +1790,7 @@ This is the **single authoritative register** of known defects, deferred improve
 - **Decision:** Repaired 2026-12-05 (owner direction 2026-12-05: fix the known wrong answers): any shown result of 1e12 or more is withheld ("—") with a note to check the inputs, by the same page guard as GH-DEF-058, whatever path the renderer used to print the number. On unit-conversion pages, where a large number can be legitimate, it is shown with the note instead. Per-input physical limits remain a possible refinement (GH-IMP), not needed for this defect.
 - **Dependencies:** Owner decision D4.
 - **Revisit:** After an authorized release: verification on the live site.
-- **Commits:** on `feature/stage4-known-wrong-answers` (not merged).
+- **Commits:** merged to `main` 2026-12-06 (PR #40).
 - **Tests:** KA-41 to KA-44 pass and are removed from the known-open ledger.
 - **Docs:** `docs/STAGE-1-TEST-INTEGRITY.md`; Phase 0 baseline.
 - **Verification:** 1. Each affected input has physically justified limits; out-of-range input warns or withholds the result; no unwarned ≥1e12 result in the battery.
@@ -2025,9 +2025,9 @@ This is the **single authoritative register** of known defects, deferred improve
 - **Impact:** Wrong result on the live (unreleased) Free site until released.
 - **Decision:** Repaired 2026-12-05 (owner direction 2026-12-05: "Just fix it"): the smallest standard AWG with area ≥ CM, 20 AWG to 4/0 (1/0 to 4/0 are AWG 0 to −3 in saved or exported numbers); above 4/0 no size is returned and the page says so. The page shows the selected wire's area and a note that this is voltage-drop sizing only, with ampacity to be checked separately.
 - **Dependencies:** None.
-- **Revisit:** After an authorized release: verification on the live site; migration 0412 applied before or with the release.
+- **Revisit:** After an authorized release: verification on the live site; migration 0412 applied to production 2026-12-06.
 - **Commits:** on `feature/calculator-pages-stage2-free` (not merged).
-- **Tests:** KA-79, KA-80 (page), KA-81 (registry); three engine self-test rows; formula-fingerprints VERSIONED. Fingerprint fv1-fd58ce46 → fv1-1e515343, row in migration 0412 (PREPARED, NOT APPLIED).
+- **Tests:** KA-79, KA-80 (page), KA-81 (registry); three engine self-test rows; formula-fingerprints VERSIONED. Fingerprint fv1-fd58ce46 → fv1-1e515343, row in migration 0412 (applied to production 2026-12-06 on the owner\'s direction).
 - **Docs:** `docs/CALCULATOR-PAGE-AUDIT-2026-12-05.md` (Stage 2).
 - **Verification:** The listed known-answer cases pass on the branch and fail on `main`; full browser regression passes. After release: the calculator checked on the live site.
 - **History:** 2026-12-05 — found and repaired during calculator-page Stage 2 (Free) on the owner's direction.
@@ -2042,9 +2042,9 @@ This is the **single authoritative register** of known defects, deferred improve
 - **Impact:** Wrong result on the live (unreleased) Free site until released.
 - **Decision:** Repaired 2026-12-05: the bought car is worth the entered residual at the end of the term (same assumption both ways; the loan term equals the lease term). The page note states the assumption with the value.
 - **Dependencies:** None.
-- **Revisit:** After an authorized release: verification on the live site; migration 0412 applied before or with the release.
+- **Revisit:** After an authorized release: verification on the live site; migration 0412 applied to production 2026-12-06.
 - **Commits:** on `feature/calculator-pages-stage2-free` (not merged).
-- **Tests:** KA-82 (registry), KA-83 (page); one engine self-test row; formula-fingerprints VERSIONED. Fingerprint fv1-8034efb4 → fv1-db442be8, migration 0412 (PREPARED, NOT APPLIED).
+- **Tests:** KA-82 (registry), KA-83 (page); one engine self-test row; formula-fingerprints VERSIONED. Fingerprint fv1-8034efb4 → fv1-db442be8, migration 0412 (applied to production 2026-12-06 on the owner\'s direction).
 - **Docs:** `docs/CALCULATOR-PAGE-AUDIT-2026-12-05.md` (Stage 2).
 - **Verification:** The listed known-answer cases pass on the branch and fail on `main`; full browser regression passes. After release: the calculator checked on the live site.
 - **History:** 2026-12-05 — found and repaired during calculator-page Stage 2 (Free) on the owner's direction.
@@ -2059,9 +2059,9 @@ This is the **single authoritative register** of known defects, deferred improve
 - **Impact:** Wrong result on the live (unreleased) Free site until released.
 - **Decision:** Repaired 2026-12-05: new input Trap Speed (trailing car, default 128 mph); distance = Δt × mph × 5280 ÷ 3600, shown as a result ("Margin at the Stripe"); registry outputs "Margin of Victory" (s) and "Margin at the Stripe" (ft).
 - **Dependencies:** None.
-- **Revisit:** After an authorized release: verification on the live site; migration 0412 applied before or with the release.
+- **Revisit:** After an authorized release: verification on the live site; migration 0412 applied to production 2026-12-06.
 - **Commits:** on `feature/calculator-pages-stage2-free` (not merged).
-- **Tests:** KA-84 (page), KA-85 (registry); one engine self-test row; formula-fingerprints VERSIONED. Fingerprint fv1-57ece34b → fv1-261ef320, migration 0412 (PREPARED, NOT APPLIED).
+- **Tests:** KA-84 (page), KA-85 (registry); one engine self-test row; formula-fingerprints VERSIONED. Fingerprint fv1-57ece34b → fv1-261ef320, migration 0412 (applied to production 2026-12-06 on the owner\'s direction).
 - **Docs:** `docs/CALCULATOR-PAGE-AUDIT-2026-12-05.md` (Stage 2).
 - **Verification:** The listed known-answer cases pass on the branch and fail on `main`; full browser regression passes. After release: the calculator checked on the live site.
 - **History:** 2026-12-05 — found and repaired during calculator-page Stage 2 (Free) on the owner's direction.
@@ -2094,7 +2094,7 @@ This is the **single authoritative register** of known defects, deferred improve
 - **Decision:** Repaired 2026-12-05 in calculator-page Stage 4 on the owner's direction to fix the known wrong answers.
 - **Dependencies:** None.
 - **Revisit:** After an authorized release: verification on the live site.
-- **Commits:** on `feature/stage4-known-wrong-answers` (not merged).
+- **Commits:** merged to `main` 2026-12-06 (PR #40).
 - **Tests:** Defaults give 0.035 GPM (π × 2.1 × 0.0025³ × 40 ÷ (24 × 1.5e-6 × 0.85) in³/s × 60 ÷ 231); full browser regression passes.
 - **Docs:** `docs/CALCULATOR-PAGE-AUDIT-2026-12-05.md` (Stage 4).
 - **Verification:** The default result is 0.035 GPM; the header and display formula say radial gap, mid-length feed, both sides.
