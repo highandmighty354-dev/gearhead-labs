@@ -4,7 +4,7 @@
  "generated_from": {
   "catalog": {
    "file": "catalog/gearhead-catalog.json",
-   "sha256": "4f265c38ee67f536715f69e4f2d11abfadc64c63481bf5fbb5adcbc1c55b594a"
+   "sha256": "686773ff778a4a57635b65e8d4228154fba67074ae5a54e52267d752166a8add"
   },
   "enrichment": {
    "file": "catalog/encyclopedia-enrichment.json",
@@ -12,7 +12,7 @@
   },
   "page": {
    "file": "F1_12_4_Gearhead_Labs_Automotive_Math_Encyclopedia_Universal_batch9_1.html",
-   "sha256": "02cf50de17ca6fa6fecc4eab0701023dac4732f25d628d28083922fc42a51329"
+   "sha256": "74714b4805a3d3c4e442d1cdc94d051dde01b1755640ccf77e077e4461b2a56b"
   },
   "models": {
    "file": "premium/models.js",
@@ -11796,7 +11796,7 @@
     }
    ],
    "former_ids": [],
-   "description": "Uses a volume-weighted ethanol balance. E85 content varies by season and fuel source, so enter the tested ethanol content when accuracy matters.",
+   "description": "Uses a volume-weighted ethanol balance. E85 content varies by season and fuel source, so enter the tested ethanol content when accuracy matters. Fuel to Remove / Replace assumes you refill with ethanol-free gasoline (E0); refilling with E10 pump gas means draining a little more.",
    "formula": {
     "inputs": [
      "Current Fuel Volume",
@@ -29625,18 +29625,26 @@
     }
    ],
    "former_ids": [],
-   "description": "Calculates a solid sway bar spring rate and its contribution to total roll stiffness. Larger diameter = much stiffer (4th power). Longer arm = softer. Roll stiffness = bar rate × track width² × π/180 per degree, assuming the end links sit at the track width (motion ratio 1); links mounted inboard on the control arms give less.",
+   "description": "Calculates a solid sway bar spring rate and its contribution to total roll stiffness. Larger diameter = much stiffer (4th power). Longer arm = softer. Roll stiffness = bar rate × motion ratio² × track width² × π/180 per degree. The motion ratio is how far the end link moves per inch of wheel travel: on independent suspension, measure from the lower-arm inner pivot to the end-link mount and divide by the lower-arm length (pivot to ball joint); on a solid axle, it is the end-link spacing ÷ track width.",
    "formula": {
     "inputs": [
      "Arm Length",
      "Bar Wire Diameter",
      "Bar Length (between arms)",
-     "Track Width"
+     "Track Width",
+     "Suspension Type",
+     "End-Link Mount, Distance from Lower-Arm Inner Pivot",
+     "Lower-Arm Length (inner pivot to ball joint)",
+     "End-Link Spacing (centre to centre)"
     ],
     "outputs": [
      {
       "name": "Bar Spring Rate",
       "unit": "lbs/in"
+     },
+     {
+      "name": "Motion Ratio (link ÷ wheel travel)",
+      "unit": ""
      },
      {
       "name": "Roll Stiffness Added",

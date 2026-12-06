@@ -43,7 +43,7 @@ const VERSIONED = {
   stripe_win_margin: { version: 'fv1-261ef320', seed: 'fv1-57ece34b', register: 'GH-DEF-074 / migration 0412' },
   christmas_tree: { version: 'fv1-f1cd1220', seed: 'fv1-3021c67d', register: 'GH-DEF-041 / migration 0412' },
   // Stage 4 (2026-12-05, owner direction "fix the known wrong answers"); migration 0413 prepared, not applied
-  ct_sway_bar: { version: 'fv1-d70a7c01', seed: 'fv1-0ea4983f', register: 'GH-DEF-049 / migration 0413' },  // roll stiffness k_bar T^2 pi/180 per degree (was k_bar arm^2/2 per radian; track had no effect)
+  ct_sway_bar: { version: 'fv1-1fe0b76a', seed: 'fv1-0ea4983f', register: 'GH-DEF-049 / migration 0413' },  // roll stiffness k_bar MR^2 T^2 pi/180 per degree, MR measured (independent x/l, solid s/T); was k_bar arm^2/2 per radian, track had no effect
   ackermann_angle: { version: 'fv1-408c3d9b', seed: 'fv1-9cf285fb', register: 'GH-DEF-052 / migration 0413' },  // atan(L/(R - T/2)), new track input (was atan(L/(R - L/2)))
   e85_blend: { version: 'fv1-97577f0f', seed: 'fv1-746ea6d9', register: 'GH-DEF-056 / migration 0413' }  // remove = V(c - t)/c with E0 refill; total after adding  // tree type option: green after first amber 0.4 s Pro / 1.5 s Sportsman; perfect RT 0.4 / 0.5 (was 0.1 x 3)  // two outputs: time margin, distance = dt x trap mph x 5280/3600 (was a fixed ~60 mph, one output)  // even lug count: PCD = measurement (across opposite studs); odd: m / sin(pi/N) (adjacent studs); whole lug count >= 3, measurement > 0
 };

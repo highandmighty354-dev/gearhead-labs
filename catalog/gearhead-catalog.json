@@ -4,7 +4,7 @@
   "generated_from": {
     "page": {
       "file": "F1_12_4_Gearhead_Labs_Automotive_Math_Encyclopedia_Universal_batch9_1.html",
-      "sha256": "02cf50de17ca6fa6fecc4eab0701023dac4732f25d628d28083922fc42a51329"
+      "sha256": "74714b4805a3d3c4e442d1cdc94d051dde01b1755640ccf77e077e4461b2a56b"
     },
     "seed": {
       "file": "supabase/migrations/0005_reference_seed.sql",
@@ -40,7 +40,7 @@
     },
     "formula_versions_0413": {
       "file": "supabase/migrations/0413_formula_versions_stage4_known_wrong_answers.sql",
-      "sha256": "d411ddd4f735dc20da5be142150b1528519c0bb002276bed70fed8be246031b3"
+      "sha256": "bba954e7da1b9f32503e2e1eddafb9db9961fe41cd550f4c10262ca8a9bce536"
     }
   },
   "counts": {
@@ -1047,7 +1047,7 @@
     {"id":"ct_panhard_roll","name":"Panhard Bar / Roll Center Effect","category":"CIRCLE TRACK","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-406e6533","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"ct_push_loose","name":"Push / Loose Diagnosis","category":"CIRCLE TRACK","lab":"universal","tier":"free","kind":"calculator","save":"excluded","formula":null,"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"ct_spring_split","name":"Spring Split & Roll Stiffness","category":"CIRCLE TRACK","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-bf6e683c","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
-    {"id":"ct_sway_bar","name":"Sway Bar Rate Contribution","category":"CIRCLE TRACK","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-d70a7c01","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
+    {"id":"ct_sway_bar","name":"Sway Bar Rate Contribution","category":"CIRCLE TRACK","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-1fe0b76a","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"ct_tire_temp_balance","name":"Tire Temp Balance","category":"CIRCLE TRACK","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-c5c21cca","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"ct_track_bar_adj","name":"Track Bar Adjustment Effect","category":"CIRCLE TRACK","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-c9cc133b","registry":"GH_LEGACY_FORMULAS","engine_proven":false},"vehicle_link":"optional","status":"current","aliases":[]},
     {"id":"ct_wedge_bite","name":"Wedge / Bite Calculator","category":"CIRCLE TRACK","lab":"universal","tier":"free","kind":"calculator","save":"eligible","formula":{"version":"fv1-eaeb228c","registry":"GH_LEGACY_FORMULAS","engine_proven":true},"vehicle_link":"optional","status":"current","aliases":[]},

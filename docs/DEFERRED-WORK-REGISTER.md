@@ -1590,11 +1590,11 @@ This is the **single authoritative register** of known defects, deferred improve
 - **Evidence:** **Evidence class: Independently reproduced (engine executed + independent mathematics, 2026-11-09/10).** engine `F1_12_4_…batch9_1.html` at `main` `d25afa2` (unchanged since `f949cab`, 2026-11-01; live build `v=20261101-0100`). Defaults 6 / 0.875 / 18 / 60 in: 18,378 vs 64,170. Track 40 in and 80 in both give 18,378. Source L5301–5306.
 - **Affected:** `ct_sway_bar`.
 - **Impact:** Roll stiffness 3.5× low; a dead input.
-- **Decision:** Repaired 2026-12-05 (owner direction 2026-12-05: fix the known wrong answers), with the recommended convention: end links at the track width (motion ratio 1), stated in the page header. Roll stiffness = bar rate × T² × π/180 per degree; Track Width now changes the result.
+- **Decision:** Repaired 2026-12-05 (owner direction 2026-12-05: fix the known wrong answers), with the motion ratio MEASURED, not assumed (owner direction 2026-12-05: "end links at the track width is impossible, we need a measurement input"). New Suspension Type box: independent, MR = end-link mount distance from the lower-arm inner pivot ÷ lower-arm length (two new boxes); solid axle, MR = end-link spacing ÷ track width (new box). Roll stiffness = bar rate × MR² × T² × π/180 per degree; the page shows the motion ratio. Track Width now changes the result.
 - **Dependencies:** None.
 - **Revisit:** After an authorized release: verification on the live site; migration 0413 applied before or with the release.
 - **Commits:** on `feature/stage4-known-wrong-answers` (not merged).
-- **Tests:** KA-13, KA-14 pass and are removed from the known-open ledger; formula-fingerprints VERSIONED. Fingerprint fv1-0ea4983f → fv1-d70a7c01, row in migration 0413 (PREPARED, NOT APPLIED).
+- **Tests:** KA-13 (MR = 1), KA-14 pass and are removed from the known-open ledger; KA-89 (MR = 9/14, 26,519) added; solid-axle path checked by hand (40 in spacing on a 60 in track: 28,520); formula-fingerprints VERSIONED. Fingerprint fv1-0ea4983f → fv1-1fe0b76a, row in migration 0413 (PREPARED, NOT APPLIED).
 - **Docs:** `docs/STAGE-1-TEST-INTEGRITY.md`; Phase 0 baseline.
 - **Verification:** 1. Defaults give 64,170 lb·in/deg (±0.5 %). 2. Roll stiffness changes with Track Width.
   The listed known-answer cases pass and are removed from the ledger in the same change; full browser regression passes.
