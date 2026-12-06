@@ -9562,7 +9562,7 @@ const GH_E101_FORMULAS={"decimal_to_fraction":{"labels":["Decimal","Maximum Deno
       const fields=s.labels.map((label,i)=>field(label,`${safe}_${s.vars[i]}`, dflt?dflt[i]:(label.includes('Denominator')||label.includes('Maximum')?8:1),'')).join('');
       let val;
       try{val=Function(...s.vars,`return ${s.expr};`)(...s.vars.map((v,i)=>vd(`${safe}_${v}`, dflt?dflt[i]:1)));}catch(e){val=NaN;}
-      const shown=Number.isFinite(val)?Number(val).toLocaleString(undefined,{maximumFractionDigits:8}):'—';
+      const shown=ghConvFmt(val);
       return `${headerHTML(s.out,'Researched unit conversion / shop math tool from the Gearhead Labs encyclopedia.')}<div class="calc-body"><div class="gh-e1-fields">${fields}</div><button class="calc-btn" onclick="renderCalc('${id}',false)">CONVERT</button><div class="result-box"><div class="result-label">${s.out}</div><div class="result-value">${shown}<span class="result-unit">${s.unit}</span></div></div><div class="calc-note"><strong>Formula:</strong> <code>${escapeHtml(s.expr)}</code><br>Conversion factors follow NIST guidance; carry full precision internally and round the final displayed result.</div></div>${calcFooter(s.out)}`;
     };
   });
@@ -9570,6 +9570,13 @@ const GH_E101_FORMULAS={"decimal_to_fraction":{"labels":["Decimal","Maximum Deno
   if(typeof ghBuildNav==='function')ghBuildNav(document.getElementById('search-input')?.value||'');
 })();
 
+/* Converter results: 6 significant figures (3,412.14 BTU/hr, 0.0833333 ft, 25.4 mm), whole numbers from 100,000 up. Was up to 8 decimals
+   whatever the size (3,412.14163513), more digits than any input or conversion factor justifies. -0 shows as 0. (2026-12-06) */
+function ghConvFmt(v){
+  v=Number(v); if(!Number.isFinite(v)) return '—';
+  v=v+0;
+  return Math.abs(v)>=1e5 ? v.toLocaleString(undefined,{maximumFractionDigits:0}) : v.toLocaleString(undefined,{maximumSignificantDigits:6});
+}
 function ghE101UniversalConverter(){
   const groups={
     Length:{in:0.0254,ft:0.3048,mm:0.001,m:1,km:1000,mi:1609.344},
@@ -9637,7 +9644,7 @@ function ghE101DoUniversal(){
   } else {
     result=v*factors[g][f]/factors[g][t];
   }
-  document.getElementById('e101_universal_out').innerHTML=`<div class="result-box"><div class="result-label">Converted Value</div><div class="result-value">${Number(result).toLocaleString(undefined,{maximumFractionDigits:8})}<span class="result-unit">${t}</span></div></div>`;
+  document.getElementById('e101_universal_out').innerHTML=`<div class="result-box"><div class="result-label">Converted Value</div><div class="result-value">${ghConvFmt(result)}<span class="result-unit">${t}</span></div></div>`;
 }
 
 </script>
