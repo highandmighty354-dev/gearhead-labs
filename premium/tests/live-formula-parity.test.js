@@ -130,7 +130,7 @@ function compareRegistries(label, ref, got) {
   for (const id of TEN) {
     const seed = (FV.history[id] || [])[0], g = (got.fv[id] || '').split(' ');
     check(`${label}: ${id} carries its approved seed fingerprint ${seed ? seed.version : '(none)'} (${seed ? seed.file : '-'})`,
-      !!seed && seed.file === '0005_reference_seed.sql' && g[0] === seed.version && g[1] === seed.registry, `live ${got.fv[id]}`);
+      !!seed && seed.file === '0005_reference_seed.sql' && g[1] === seed.registry && (g[0] === seed.version || (FV.latest[id] && g[0] === FV.latest[id].version)), `live ${got.fv[id]}`);   // or a later correction with its own migrated formula_versions row (ackermann_angle, GH-DEF-052, migration 0413)
   }
   const latestDiff = Object.keys(FV.latest).filter(id => id in got.fv && got.fv[id] !== `${FV.latest[id].version} ${FV.latest[id].registry}`);
   const covered = Object.keys(FV.latest).filter(id => id in got.fv).length;
@@ -171,7 +171,7 @@ function compareSelfTest(label, ref, got, groups) {
     check('engine page: ghSelfTest runs', !ref.snap.self.error && ref.snap.self.total > 0, ref.snap.self.error);
     check('engine page: no page errors', !ref.errors.length, ref.errors.join(' | '));
     check('engine page: the ten calculators carry their seed fingerprints (reference sanity)',
-      TEN.every(id => (ref.snap.fv[id] || '').split(' ')[0] === ((FV.history[id] || [])[0] || {}).version), TEN.map(id => `${id} ${ref.snap.fv[id]}`).join('; '));
+      TEN.every(id => [((FV.history[id] || [])[0] || {}).version, (FV.latest[id] || {}).version].includes((ref.snap.fv[id] || '').split(' ')[0])), TEN.map(id => `${id} ${ref.snap.fv[id]}`).join('; '));
 
     /* C */
     const out = await live(browser, port, false);

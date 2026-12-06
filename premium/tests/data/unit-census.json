@@ -1,6 +1,6 @@
 {
  "_note": "Census of the unit text of every input box and result row of every calculator, Imperial page against Metric page (reliability pass Item 4c, GH-DEF-007). A unit whose text is the same in both systems is classified here; premium/tests/unit-census.test.js fails on a unit that is not listed, so a new unit has to be classified when it is introduced. neutral = no Metric counterpart is needed (ratios, angles, time, money, counts, electrical, engine speed). si = a metric unit text declared in an Imperial calculator (GH-ENG-001 / GH-DEF-020 territory). imperial_only = a US-customary unit the engine does not register, so it reads the same in Metric: the number and the label agree, nothing is converted (GH-IMP-014). kind 'variant' = a spelling of a unit that IS registered (an alias would convert it); kind 'new' = needs a new UNIT_DEFS entry. 'metric' is the unit it would read in Metric.",
- "converter_calcs": "_to_|^(speed|distance|volume|pressure|power|temp)_converter$|^sheet_gauge$|^fraction_to_decimal_mm$|^drill_decimal$|^decimal_fraction_universal$|^hardness_convert$",
+ "converter_calcs": "_to_|^(speed|distance|volume|pressure|power|temp)_converter$|^sheet_gauge$|^fraction_to_decimal_mm$|^drill_decimal$|^decimal_fraction_universal$|^hardness_convert$|^universal_automotive_converter$",
  "neutral": [
   "$",
   "$/cycle",

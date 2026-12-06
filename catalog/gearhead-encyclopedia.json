@@ -4,7 +4,7 @@
  "generated_from": {
   "catalog": {
    "file": "catalog/gearhead-catalog.json",
-   "sha256": "e17d2769eeb82e7ca77c187b6edaa6648542a35a33d3f3e336d893118fad1038"
+   "sha256": "3b4c789f73a83d7ff13e964e74db6475c614c36bba84df5eb711dcf878f975fc"
   },
   "enrichment": {
    "file": "catalog/encyclopedia-enrichment.json",
@@ -12,7 +12,7 @@
   },
   "page": {
    "file": "F1_12_4_Gearhead_Labs_Automotive_Math_Encyclopedia_Universal_batch9_1.html",
-   "sha256": "b5f540fb390f3968c7f7240490ca709626a0615fe2278c92b45c051f884952fa"
+   "sha256": "969616bdcedd99a8687f176a67d636be93fa92d7b5558443a473f512e6cb7544"
   },
   "models": {
    "file": "premium/models.js",
@@ -1005,11 +1005,12 @@
     }
    ],
    "former_ids": [],
-   "description": "Inside Angle = arctan[Wheelbase ÷ (Turn Radius − Wheelbase÷2)]. Proper Ackermann geometry steers the inside front wheel MORE sharply than the outside wheel in a turn, since the inside wheel follows a tighter-radius arc — this finds that correct inside-wheel angle for a given turn.",
+   "description": "Inside Angle = arctan[Wheelbase ÷ (Turn Radius − Track Width ÷ 2)], with the turn radius measured from the turn centre to the middle of the rear axle. Proper Ackermann geometry steers the inside front wheel MORE sharply than the outside wheel in a turn, since the inside wheel follows a tighter-radius arc — this finds both wheel angles for a given turn.",
    "formula": {
     "inputs": [
      "Wheelbase",
-     "Turn Radius"
+     "Turn Radius",
+     "Front Track Width"
     ],
     "outputs": [
      {
@@ -11795,7 +11796,7 @@
     }
    ],
    "former_ids": [],
-   "description": "Uses a volume-weighted ethanol balance. E85 content varies by season and fuel source, so enter the tested ethanol content when accuracy matters.",
+   "description": "Uses a volume-weighted ethanol balance. E85 content varies by season and fuel source, so enter the tested ethanol content when accuracy matters. Fuel to Remove / Replace assumes you refill with ethanol-free gasoline (E0); refilling with E10 pump gas means draining a little more.",
    "formula": {
     "inputs": [
      "Current Fuel Volume",
@@ -11810,6 +11811,10 @@
      },
      {
       "name": "Fuel to Remove / Replace",
+      "unit": "gal"
+     },
+     {
+      "name": "Fuel in Tank After Adding",
       "unit": "gal"
      },
      {
@@ -29620,18 +29625,26 @@
     }
    ],
    "former_ids": [],
-   "description": "Calculates a solid sway bar spring rate and its contribution to total roll stiffness. Larger diameter = much stiffer (4th power). Longer arm = softer.",
+   "description": "Calculates a solid sway bar spring rate and its contribution to total roll stiffness. Larger diameter = much stiffer (4th power). Longer arm = softer. Roll stiffness = bar rate × motion ratio² × track width² × π/180 per degree. The motion ratio is how far the end link moves per inch of wheel travel: on independent suspension, measure from the lower-arm inner pivot to the end-link mount and divide by the lower-arm length (pivot to ball joint); on a solid axle, it is the end-link spacing ÷ track width.",
    "formula": {
     "inputs": [
      "Arm Length",
      "Bar Wire Diameter",
      "Bar Length (between arms)",
-     "Track Width"
+     "Track Width",
+     "Suspension Type",
+     "End-Link Mount, Distance from Lower-Arm Inner Pivot",
+     "Lower-Arm Length (inner pivot to ball joint)",
+     "End-Link Spacing (centre to centre)"
     ],
     "outputs": [
      {
       "name": "Bar Spring Rate",
       "unit": "lbs/in"
+     },
+     {
+      "name": "Motion Ratio (link ÷ wheel travel)",
+      "unit": ""
      },
      {
       "name": "Roll Stiffness Added",
