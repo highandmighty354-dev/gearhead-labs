@@ -357,7 +357,7 @@ header.gh-premium-header{height:78px!important;padding:0 24px!important;backgrou
 .gh-e110-content h2{font-size:clamp(24px,4vw,34px);margin-bottom:12px}
 .gh-e110-content h3{font-size:17px;margin-bottom:8px}
 .gh-e110-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}
-.gh-e110-grid article{padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--card)}
+.gh-e110-grid article{padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--card)}.gh-e110-grid article.gh-e110-wide{grid-column:1/-1}
 .gh-e110-example{margin-top:10px;padding-top:10px;border-top:1px solid var(--border-subtle);color:var(--text-secondary);font-size:.95em}
 .gh-e110-grid ul{padding-left:20px;color:var(--text-secondary)}
 .gh-e110-trust{padding:18px;margin:20px 0;border-left:3px solid var(--gold);background:var(--gold-wash,rgba(224,184,85,.08));border-radius:8px}
@@ -10058,6 +10058,24 @@ function ghOptionLegendHTML(entry){
   });
   return html;
 }
+/* Display-only symbol clean-up for registry formulas. Field ids carry suffixes that only keep them unique across the page
+   (stroke5, hp2) or tag every input of one calculator (amps_wg, len_wg). In the typeset formula and its legend a trailing number is
+   dropped, and a 1-4 letter underscore tag shared by 2+ inputs of the same formula is dropped, but only where the shorter name is
+   unique within that formula (rpm1 and rpm2 in one formula both stay). The engine and the JS Implementation listing are unchanged. */
+function ghCleanVarNames(vars){
+  const noNum = v => v.replace(/([A-Za-z])\d+$/, '$1');
+  const tagCount = {};
+  vars.forEach(v => { const m = noNum(v).match(/^.+_([a-z]{1,4})$/); if (m) tagCount[m[1]] = (tagCount[m[1]] || 0) + 1; });
+  const cand = {};
+  vars.forEach(v => { let n = noNum(v); const m = n.match(/^(.+)_([a-z]{1,4})$/); if (m && tagCount[m[2]] >= 2) n = m[1]; cand[v] = n; });
+  const count = {}; Object.values(cand).forEach(n => { count[n] = (count[n] || 0) + 1; });
+  const out = {};
+  vars.forEach(v => { const n = cand[v]; if (n !== v && n.length > 0 && count[n] === 1 && !vars.includes(n)) out[v] = n; });
+  return out;
+}
+function ghApplyVarNames(expr, map){
+  return Object.keys(map).sort((a, b) => b.length - a.length).reduce((e, k) => e.replace(new RegExp('(^|[^A-Za-z0-9_.])' + k + '(?![A-Za-z0-9_])', 'g'), '$1' + map[k]), String(expr));
+}
 function ghFormulaBlockHTML(id, opts){
   opts = opts || {};
   const showHeading = opts.heading !== false;
@@ -10066,9 +10084,11 @@ function ghFormulaBlockHTML(id, opts){
     const outputs = entry.outputs || [{ expr: entry.expr, out: entry.out, unit: entry.unit }];
     let eqLines = '';
     const rawLines = [];
+    const varMap = ghCleanVarNames(entry.vars || []);
     outputs.forEach(o => {
       let lines;
-      try { lines = renderExprBlock(o.expr); } catch (e) { lines = [{ isPrimary: true, lhs: null, rhs: fallbackClean(preprocess(o.expr)) }]; }
+      const shown = ghApplyVarNames(o.expr, varMap);
+      try { lines = renderExprBlock(shown); } catch (e) { lines = [{ isPrimary: true, lhs: null, rhs: fallbackClean(preprocess(shown)) }]; }
       lines.forEach((ln, i) => {
         if (i === 0) {
           eqLines += `<div class="gh-formula-eq-line">${ghVarSymbolOrLabel(o.out)}<span class="gh-eq-op">=</span>${ln.rhs}${o.unit ? ` <span class="gh-eq-unit">(${ghEsc(o.unit)})</span>` : ''}</div>`;
@@ -10091,7 +10111,7 @@ function ghFormulaBlockHTML(id, opts){
     }
     const legend = (disp && Array.isArray(disp.legend))
       ? disp.legend.map(([sym, label]) => `<li>${renderVarName(sym)} = ${ghEsc(label)}</li>`).join('')
-      : (entry.vars || []).map((v, i) => `<li>${renderVarName(v)} = ${ghEsc((entry.labels && entry.labels[i]) || v)}</li>`).join('') + ghOptionLegendHTML(entry);
+      : (entry.vars || []).map((v, i) => `<li>${renderVarName(varMap[v] || v)} = ${ghEsc((entry.labels && entry.labels[i]) || v)}</li>`).join('') + ghOptionLegendHTML(entry);
     /* M1: plain-language notes (assumptions, when a result is shown, known issues) for the calculators listed in GH_FORMULA_NOTES; text only, no calculation */
     const notes = (typeof GH_FORMULA_NOTES !== 'undefined' && GH_FORMULA_NOTES[id]) || [];
     return `<div class="gh-formula-block">
@@ -10171,13 +10191,20 @@ function ghE110FAQ(c){
     ${items.map(i=>`<details><summary>${i.q}</summary><p>${i.a}</p></details>`).join("")}
   </section>`;
 }
+const GH_RELATED_STOP=new Set(['and','the','for','from','with','per','calculator','estimate','estimator','calc','converter','conversion']);
 function ghE110RichContent(c){
   const lab=ghE110Lab(c);
   const formula=ghE110Formula(c.id);
   const vars=ghE110Variables(c.id);
   /* Pinned related tools (GH_CALC_CONTENT[id].related) come first, in the order listed; ids not in CALCS are skipped. */
   const pins=((ghE110CalcContent(c.id)&&ghE110CalcContent(c.id).related)||[]).map(id=>CALCS.find(x=>x.id===id)).filter(x=>x&&x.id!==c.id);
-  const related=pins.concat(CALCS.filter(x=>x.id!==c.id && x.id!=="dashboard" && !pins.includes(x) && ghLabForCalc(x)===ghLabForCalc(c))).slice(0,8);
+  /* Related tools ranked by topic, not catalogue order: same category (+100), each shared word in the name (+6), same lab (+10).
+     Ties keep catalogue order. A tool needs at least one of those to be listed. Pins (above) always come first. */
+  const ghRelWords=n=>new Set(String(n).toLowerCase().replace(/\([^)]*\)/g,' ').split(/[^a-z0-9]+/).filter(w=>w.length>2&&!GH_RELATED_STOP.has(w)));
+  const myWords=ghRelWords(c.name), myLab=ghLabForCalc(c);
+  const relScore=x=>{let n=0; if(x.cat===c.cat) n+=100; if(ghLabForCalc(x)===myLab) n+=10; ghRelWords(x.name).forEach(w=>{ if(myWords.has(w)) n+=6; }); return n;};
+  const ranked=CALCS.map((x,i)=>({x,i})).filter(o=>o.x.id!==c.id && o.x.id!=="dashboard" && !pins.includes(o.x)).map(o=>({x:o.x,i:o.i,s:relScore(o.x)})).filter(o=>o.s>=6).sort((a,b)=>b.s-a.s||a.i-b.i).map(o=>o.x);
+  const related=pins.concat(ranked).slice(0,8);
   return `
   <section class="gh-e110-content" aria-label="Calculator reference">
     <div class="gh-e110-kicker">${ghEsc(ghE110Category(c))}</div>
@@ -10187,8 +10214,8 @@ function ghE110RichContent(c){
     <div class="gh-e110-grid">
       <article><h3>What it is for</h3><p>${(ghE110CalcContent(c.id)&&ghE110CalcContent(c.id).why)?ghEsc(ghE110CalcContent(c.id).why):"Use this tool when you need a repeatable calculation from known automotive, mechanical, electrical or engineering inputs. Enter values in the units requested by the calculator and review the result together with its assumptions."}</p>${(ghE110CalcContent(c.id)&&ghE110CalcContent(c.id).example)?`<p class="gh-e110-example"><strong>Example:</strong> ${ghEsc(ghE110CalcContent(c.id).example)}</p>`:""}</article>
       <article><h3>Inputs</h3><ul>${(vars.length?vars:["Calculator-specific inputs"]).map(v=>`<li>${ghEsc(v)}</li>`).join("")}</ul></article>
-      <article><h3>Calculation basis</h3>${formula?ghFormulaBlockHTML(c.id,{heading:false}):(ghE110MethodNote(c.id)?`<p>${ghEsc(ghE110MethodNote(c.id))}</p>`:"<p>The calculator uses the engineering relationship implemented for this tool. The applicable assumptions are shown with the result.</p>")}</article>
-      <article><h3>Interpretation</h3><p>${(ghE110CalcContent(c.id)&&ghE110CalcContent(c.id).interpretation)?ghEsc(ghE110CalcContent(c.id).interpretation):"A calculated number is not automatically a recommendation. Compare it with the physical limits, specifications, tolerances and operating conditions that apply to the vehicle or component."}</p></article>
+      <article class="gh-e110-wide"><h3>Calculation basis</h3>${formula?ghFormulaBlockHTML(c.id,{heading:false}):(ghE110MethodNote(c.id)?`<p>${ghEsc(ghE110MethodNote(c.id))}</p>`:"<p>The calculator uses the engineering relationship implemented for this tool. The applicable assumptions are shown with the result.</p>")}</article>
+      <article class="gh-e110-wide"><h3>Interpretation</h3><p>${(ghE110CalcContent(c.id)&&ghE110CalcContent(c.id).interpretation)?ghEsc(ghE110CalcContent(c.id).interpretation):"A calculated number is not automatically a recommendation. Compare it with the physical limits, specifications, tolerances and operating conditions that apply to the vehicle or component."}</p></article>
     </div>
 
     <div class="gh-e110-trust">
@@ -10196,7 +10223,7 @@ function ghE110RichContent(c){
       <p>${ghEsc(GH_E110.method)} ${ghEsc(GH_E110.sourceNote)}</p>
     </div>
 
-    ${related.length?`<div class="gh-e110-related"><h3>Related ${ghEsc(lab.label)} Calculators</h3><div class="gh-e110-related-grid">${related.map(r=>`<a href="${ghCalcLink(r)}" onclick="event.preventDefault();renderCalc('${r.id}');history.pushState(null,'','${ghCalcLink(r)}')"><span>${ghEsc(r.name)}</span><b>→</b></a>`).join("")}</div></div>`:""}
+    ${related.length?`<div class="gh-e110-related"><h3>Related Calculators</h3><div class="gh-e110-related-grid">${related.map(r=>`<a href="${ghCalcLink(r)}" onclick="event.preventDefault();renderCalc('${r.id}');history.pushState(null,'','${ghCalcLink(r)}')"><span>${ghEsc(r.name)}</span><b>→</b></a>`).join("")}</div></div>`:""}
 
     ${ghE110FAQ(c)}
 
