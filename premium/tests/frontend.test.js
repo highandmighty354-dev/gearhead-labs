@@ -673,6 +673,44 @@ const stripComments = src => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^
     await rejects(S.repos.machines.list(), e => eq(e.kind, 'session_expired', 'expired'));
     eq([S.auth.user, authEvents], [null, [null]], 'signed out locally');
   });
+  /* 2026-12-06: on iPhone Chrome the browser dropped a fresh session; Premium reads then went out anonymous (401 / 42501) and nothing opened. */
+  await test('services: a read refused as anonymous while signed in recovers the stored session and retries once', async () => {
+    let probed = false, machineCalls = 0;
+    const client = fakeClient(c => {
+      if (!probed) { probed = true; return undefined; }
+      if (c.op === 'rpc' && c.fn === 'pf_my_entitlement') return { data: [{ plan_key: 'premium', is_premium: true, features: ['garage'], source: 'manual', ends_at: null }], error: null };
+      if (c.table === 'machines') { machineCalls++; return machineCalls === 1 ? pgErr('42501', 'permission denied for table machines', 401)() : { data: [], error: null }; }
+    });
+    client.session = { user: { id: U1, email: 'a@x.test' } };
+    let refreshed = 0;
+    client.auth.refreshSession = async () => { refreshed++; return { data: { session: client.session }, error: null }; };
+    const env = browserEnv({ files: ['models', 'foundation', 'services'], client });
+    const S = env.window.GHP.services; await S.ready;
+    eq(await S.repos.machines.list(), [], 'the retried read succeeds');
+    eq([machineCalls, refreshed, !!S.auth.user, S.auth.endedAt], [2, 1, true, 0], 'one refresh, one retry, still signed in');
+  });
+  await test('services: a dropped session that cannot be recovered signs out locally with a clear message (not a silent empty page)', async () => {
+    let probed = false;
+    const client = fakeClient(c => {
+      if (!probed) { probed = true; return undefined; }
+      if (c.op === 'rpc' && c.fn === 'pf_my_entitlement') return { data: [{ plan_key: 'premium', is_premium: true, features: ['garage'], source: 'manual', ends_at: null }], error: null };
+      if (c.table === 'garages') return pgErr('42501', 'permission denied for table garages', 401)();
+    });
+    client.session = { user: { id: U1, email: 'a@x.test' } };
+    const env = browserEnv({ files: ['models', 'foundation', 'services'], client });
+    const S = env.window.GHP.services; await S.ready;
+    client.session = null;   // the browser lost it
+    await rejects(S.repos.garage.get(), e => eq([e.kind, e.signIn, e.message], ['session_expired', true, env.window.GHP.models.MESSAGES.session_ended], 'clear message'));
+    eq([S.auth.user, S.auth.endedAt > 0], [null, true], 'signed out locally, ending recorded');
+    eq(env.window.GHP.models.mapError({ code: '42501', message: 'permission denied for table plans' }, { status: 401 }).kind, 'forbidden', 'a signed-out visitor still gets a plain permission error');
+  });
+  await test('sign-in: the hourly email limit (429) says so instead of "Something went wrong"', async () => {
+    const { M } = load();
+    for (const e of [{ status: 429, code: 'over_email_send_rate_limit', message: 'email rate limit exceeded' }, { code: 'over_request_rate_limit', message: 'x' }]) {
+      const m = M.mapError(e, { status: e.status });
+      eq([m.kind, m.retry, /in the last hour/.test(m.message)], ['rate_limited', true, true], e.code);
+    }
+  });
 
   /* PR #29: the published Privacy Policy is kept word for word until the owner approves new wording. The only addition is the
      analytics control (its text comes from analytics-choice.js). The unapproved draft and its placeholders must not be in

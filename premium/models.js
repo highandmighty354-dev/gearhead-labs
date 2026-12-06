@@ -687,6 +687,8 @@
     no_rows: 'No matching record.',
     not_provisioned: 'Accounts are not available yet.',
     session_expired: 'Your session has expired. Please sign in again.',
+    session_ended: 'Your sign-in on this device ended. Please sign in again.',
+    rate_limited: 'Too many sign-in emails have been sent in the last hour. Please wait a while, then try once more and open only the newest email.',
     network: 'Couldn’t reach Gearhead Labs. Check your connection and try again.',
     unknown: 'Something went wrong. Please try again.'
   };
@@ -709,6 +711,8 @@
     if (code === 'PGRST116') return make('no_rows');
     if (code === 'PGRST205' || code === '42P01' || code === 'PGRST202' || code === '42883') return make('not_provisioned', { noBackend: true });
     if (code === 'PGRST301' || status === 401) return make('session_expired', { sessionExpired: true });
+    /* Supabase Auth refuses more sign-in emails than its hourly allowance with 429 (over_email_send_rate_limit); say so instead of "Something went wrong". */
+    if (status === 429 || /^over_(email_send|sms_send|request)_rate_limit$/.test(code)) return make('rate_limited', { retry: true });
     if (status === 0 || (e.name === 'TypeError' && !code) || (!code && NETWORK_TEXT.test(text)) || e.name === 'AuthRetryableFetchError')
       return make('network', { retry: true });
     return make('unknown');

@@ -225,7 +225,11 @@
         return tick({ pendingVerification: false });
       },
       async signOut() { const s = load(); s.session = null; save(s); emit(); return tick(true); },
-      onChange(cb) { listeners.add(cb); return () => listeners.delete(cb); }
+      onChange(cb) { listeners.add(cb); return () => listeners.delete(cb); },
+      /* same surface as the foundation adapter's session recovery and diagnostics; the local mock never loses a session */
+      async recover() { const u = currentUser(); return tick(u ? Object.freeze(u) : null); },
+      log() {},
+      readLog() { return []; }
     });
 
     const entitlement = Object.freeze({
