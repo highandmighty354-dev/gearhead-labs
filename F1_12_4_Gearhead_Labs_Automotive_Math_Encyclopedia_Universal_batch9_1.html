@@ -374,13 +374,17 @@ header.gh-premium-header{height:78px!important;padding:0 24px!important;backgrou
 .gh-e110-static{max-width:900px;margin:30px auto}.gh-e110-static-inner{padding:34px;border:1px solid var(--border);border-radius:18px;background:var(--surface)}.gh-e110-static-inner h1{font-size:38px;margin-bottom:18px}.gh-e110-static-inner h2{margin:28px 0 10px}.gh-e110-static-inner p{color:var(--text-secondary);line-height:1.75}
 .gh-e110-footer{margin:50px 0 0;padding:28px 0;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;color:var(--muted)}
 .gh-e110-footer div{display:flex;flex-direction:column;gap:4px}.gh-e110-footer div span{font-size:10px;letter-spacing:.14em}.gh-e110-footer nav{display:flex;gap:14px;flex-wrap:wrap}.gh-e110-footer a{color:var(--text-secondary);text-decoration:none}.gh-e110-footer p{width:100%;font-size:12px}
-@media(max-width:720px){.gh-e110-grid,.gh-e110-related-grid{grid-template-columns:1fr}.gh-e110-content{padding:20px}.gh-e110-footer{display:block}.gh-e110-footer nav{margin:14px 0}}
+@media(max-width:720px){.gh-e110-grid,.gh-e110-related-grid{grid-template-columns:minmax(0,1fr)}.gh-e110-content{padding:20px}.gh-e110-footer{display:block}.gh-e110-footer nav{margin:14px 0}}
 
 /* ---- Math formula rendering (replaces raw-JS "Formula" strip above the
    form). Card sits below the calculator's own results/footer; a condensed
    copy of the same markup is echoed into the existing help-text ("?")
    panel so it's reachable without scrolling too. ---- */
 .gh-formula-block{margin:22px 0 0;padding:20px 22px;border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:14px;background:var(--card)}
+/* phone: a formula wider than the screen scrolls inside its own box instead of widening the page column (2026-12-06) */
+/* phone: a long number plus its unit wraps the unit to the next line; a long title shrinks so the header buttons stay on screen (2026-12-06) */
+@media(max-width:720px){.result-value{font-size:clamp(26px,8.2vw,46px);overflow-wrap:anywhere}.result-unit{display:inline-block}.calc-header{gap:10px}.calc-title{min-width:0;overflow-wrap:anywhere}.calc-actions{flex-shrink:0}}
+.gh-e110-grid article{min-width:0}.gh-formula-block{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .gh-formula-block h3{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-secondary);font-weight:700;margin-bottom:14px}
 .gh-formula-eq-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .gh-formula-eq-line{white-space:nowrap;font-size:19px;color:var(--text);padding:4px 0;line-height:2.1}
