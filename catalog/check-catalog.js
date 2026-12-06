@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Gearhead Labs canonical tool catalog — static validator (no browser, no network).
  * Checks catalog/gearhead-catalog.json against its sources and the product rules:
- *   - the Free baseline is frozen at 585 (F1.12.4 build; regression guard)
+ *   - the Free baseline is frozen at 587 (F1.12.4 build: 585, plus hp_eighth_mile and bolt_circle_layout added 2026-12-03; regression guard)
  *   - calculator-kind Premium tools come from premium/models.js PREMIUM_CALCULATORS, split by whether an
  *     entry names a free_companion: the 21 calculators approved for Free -> Premium migration (2026-10-06,
  *     always naming a real Free companion) vs. the Premium Calculator Expansion's net-new calculators
@@ -18,7 +18,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), vm = require('vm');
 const REPO = path.resolve(__dirname, '..');
-const FREE_BASELINE = 585, ENGINEERING_LAB_ONLY = 14;
+const FREE_BASELINE = 587, ENGINEERING_LAB_ONLY = 14;
 const cat = JSON.parse(fs.readFileSync(path.join(__dirname, 'gearhead-catalog.json'), 'utf8'));
 const errors = [];
 const check = (cond, msg) => { if (!cond) errors.push(msg); };

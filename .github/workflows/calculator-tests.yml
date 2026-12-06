@@ -65,7 +65,7 @@ jobs:
       - name: Register consistency (ids, fields, ledgers traced to open entries)
         run: node premium/tests/register-check.js
 
-      - name: Catalog consistency (inventory 743 + 14, sources unchanged since generation)
+      - name: Catalog consistency (inventory 745 + 14, sources unchanged since generation)
         run: node catalog/check-catalog.js
 
       - name: Red/green proof harness rejects failed or incomplete child runs (no browser)

@@ -28,7 +28,7 @@ The early $1.99 Garage / $3.99 additional-profile concept is retired and impleme
 | Approved future Premium tools (not yet built) | **0** |
 | Aliases (alternate ids, never counted) | 6 |
 
-Free calculators by lab: universal 315, gasoline 162, diesel 42, EV 39, towing 27 (585 total; see "Calculators migrated from Free to Premium" below for the 21 that moved out of these lab counts on 2026-10-06; the Premium Calculator Expansion's calculators were never Free and so never counted in these lab totals).
+Free calculators by lab: universal 316, gasoline 163, diesel 42, EV 39, towing 27 (587 total since 2026-12-03, when HP from 1/8 Mile (gasoline) and Bolt Circle Layout (universal) were added; 585 before; see "Calculators migrated from Free to Premium" below for the 21 that moved out of these lab counts on 2026-10-06; the Premium Calculator Expansion's calculators were never Free and so never counted in these lab totals).
 
 *Table updated 2026-10-14 after Batch 14 was completed (it had last been updated after Batch 10, at 90 expansion calculators, until Batch 13; the narrative paragraphs below still describe that point, and the batch sections hold the detail). The figures match `catalog/build-catalog.js` and `run-tests.sh`'s catalog check: 137 expansion, 172 Premium-only, 757 in Premium, 151 validated.*
 

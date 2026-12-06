@@ -4,7 +4,7 @@
  "generated_from": {
   "catalog": {
    "file": "catalog/gearhead-catalog.json",
-   "sha256": "36b45d4e238864f8d267d26acccdc1e5bde4ee4c2076406c62a06737c48e47e5"
+   "sha256": "e98aa2ed72d554ccf39493bb2120496f6d089d375fe1bd42248da3b6baf8a142"
   },
   "enrichment": {
    "file": "catalog/encyclopedia-enrichment.json",
@@ -12,7 +12,7 @@
   },
   "page": {
    "file": "F1_12_4_Gearhead_Labs_Automotive_Math_Encyclopedia_Universal_batch9_1.html",
-   "sha256": "784797c8ddd261cf353d59c03ae43aab27caf38b415ca1c19d267d3a336c6d3d"
+   "sha256": "1279084413c44664829a134b1f39dffac363206e94217bfcc2e8810c417aa4ee"
   },
   "models": {
    "file": "premium/models.js",
@@ -97,7 +97,7 @@
    {
     "key": "gasoline",
     "label": "Gasoline Lab",
-    "entries": 224,
+    "entries": 225,
     "route": "index.html?lab=gasoline"
    },
    {
@@ -109,7 +109,7 @@
    {
     "key": "universal",
     "label": "Universal Lab",
-    "entries": 457,
+    "entries": 458,
     "route": "index.html?lab=universal"
    }
   ],
@@ -371,7 +371,7 @@
     "labs": [
      "gasoline"
     ],
-    "entries": 25
+    "entries": 26
    },
    {
     "name": "ROAD COURSE",
@@ -385,7 +385,7 @@
     "labs": [
      "universal"
     ],
-    "entries": 15
+    "entries": 16
    },
    {
     "name": "SUSPENSION, TIRES & GEOMETRY",
@@ -523,11 +523,11 @@
   ]
  },
  "counts": {
-  "entries": 806,
+  "entries": 808,
   "concepts": 38,
   "abbreviations": 11,
-  "calculators": 757,
-  "calculators_free": 585,
+  "calculators": 759,
+  "calculators_free": 587,
   "calculators_premium": 172,
   "concept_calculator_links": 79,
   "concept_relations_declared": 52,
@@ -536,7 +536,7 @@
   "review_draft_unreviewed": 13,
   "review_citation_partial": 8,
   "review_citation_verified": 11,
-  "review_generated": 757,
+  "review_generated": 759,
   "review_reviewed": 17,
   "incomplete_description": 14,
   "incomplete_formula": 21,
@@ -3131,6 +3131,62 @@
    "concepts": [
     "term.bmep"
    ],
+   "provenance": {
+    "identity": "catalog/gearhead-catalog.json",
+    "description": "engine help text (headerHTML)",
+    "formula": "engine formula registry"
+   },
+   "review": {
+    "status": "generated",
+    "reviewer": null,
+    "verified": null
+   },
+   "incomplete": []
+  },
+  {
+   "id": "calc.bolt_circle_layout",
+   "type": "calculator",
+   "term": "Bolt Circle Layout (Hole Coordinates)",
+   "letter": "B",
+   "calculator": "bolt_circle_layout",
+   "kind": "calculator",
+   "tier": "free",
+   "lab": "universal",
+   "category": "SHOP & MACHINING",
+   "sections": [
+    {
+     "lab": "universal",
+     "category": "SHOP & MACHINING"
+    }
+   ],
+   "former_ids": [],
+   "description": "Gives the X/Y position of every hole on a bolt circle, for laying out a flange, hub, adapter or pattern by hand, on a mill DRO or in CAD. Origin is the centre of the bolt circle; 0° is the 3 o’clock position and angles run counter-clockwise. Hole k: X = r·cos(θ₀ + (k−1)·360°/n), Y = r·sin(θ₀ + (k−1)·360°/n).",
+   "formula": {
+    "inputs": [
+     "Bolt Circle Diameter (PCD)",
+     "Number of Holes",
+     "First Hole Angle"
+    ],
+    "outputs": [
+     {
+      "name": "Hole-to-Hole Spacing",
+      "unit": "in"
+     },
+     {
+      "name": "Angular Spacing",
+      "unit": "°"
+     },
+     {
+      "name": "Hole 1 X",
+      "unit": "in"
+     },
+     {
+      "name": "Hole 1 Y",
+      "unit": "in"
+     }
+    ]
+   },
+   "concepts": [],
    "provenance": {
     "identity": "catalog/gearhead-catalog.json",
     "description": "engine help text (headerHTML)",
@@ -17701,6 +17757,53 @@
      {
       "name": "Estimated Flywheel Horsepower",
       "unit": "HP"
+     }
+    ]
+   },
+   "concepts": [],
+   "provenance": {
+    "identity": "catalog/gearhead-catalog.json",
+    "description": "engine help text (headerHTML)",
+    "formula": "engine formula registry"
+   },
+   "review": {
+    "status": "generated",
+    "reviewer": null,
+    "verified": null
+   },
+   "incomplete": []
+  },
+  {
+   "id": "calc.hp_eighth_mile",
+   "type": "calculator",
+   "term": "HP from 1/8 Mile",
+   "letter": "H",
+   "calculator": "hp_eighth_mile",
+   "kind": "calculator",
+   "tier": "free",
+   "lab": "gasoline",
+   "category": "PERFORMANCE",
+   "sections": [
+    {
+     "lab": "gasoline",
+     "category": "PERFORMANCE"
+    }
+   ],
+   "former_ids": [],
+   "description": "Estimates flywheel horsepower from a 1/8 mile ET. The ET is converted to an equivalent 1/4 mile ET with the same 1.569× multiplier as the 1/8 to 1/4 Mile ET Converter, then run through the 1/4 mile ET formula used by HP from 1/4 Mile: HP = weight ÷ (ET ÷ 6.290)³.",
+   "formula": {
+    "inputs": [
+     "Vehicle Weight (with driver)",
+     "1/8 Mile Elapsed Time"
+    ],
+    "outputs": [
+     {
+      "name": "Estimated Flywheel Horsepower",
+      "unit": "HP"
+     },
+     {
+      "name": "Equivalent 1/4 Mile ET",
+      "unit": "sec"
      }
     ]
    },
