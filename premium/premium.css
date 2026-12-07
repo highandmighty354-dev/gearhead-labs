@@ -73,6 +73,8 @@ a.ghp-nav-item{text-decoration:none}   /* the Encyclopedia item is a link (Issue
 .ghp-btn.danger[data-armed]{background:var(--ghp-red);color:#fff}
 .ghp-btn[disabled]{opacity:.55;cursor:not-allowed}
 .ghp-btn.wide{width:100%}
+.ghp-btn.ghp-google{background:#fff;color:#1f1f1f;border-color:#dadce0;font-size:14px;letter-spacing:0;text-transform:none;margin:6px 0 4px}
+.ghp-or{text-align:center;margin:10px 0 4px}
 .ghp-link{border:0;background:none;padding:6px 0;min-height:32px;color:var(--ghp-gold-hi);font:700 13px var(--ghp-font);cursor:pointer;text-align:left}
 .ghp-back{margin-bottom:10px}
 .ghp-actions,.ghp-cta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}

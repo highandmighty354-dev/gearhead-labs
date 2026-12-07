@@ -308,6 +308,7 @@ const BOOT_FAILED = /Supabase initialization failed|Supabase connection check fa
     assert(env.requests.length > 0 && env.requests.every(r => new URL(r.url).host === host && r.apikey === f.configKey), 'requests did not come from the bootstrap client (host / apikey)');
     assert(env.requests.some(r => /\/rest\/v1\/plans\?select=plan_key&limit=1$/.test(r.url)), 'provisioning probe');
     await env.page.waitForSelector('text=Email me a sign-in link');
+    await env.page.waitForSelector('[data-action="signin-google"]:has-text("Continue with Google")');
     same(env.violations, [], 'non-GET requests'); same(appErrors(env), [], 'errors');
     await assertCleanBoot(env);
     await shot(env.page, 'd1-production');

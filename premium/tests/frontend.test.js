@@ -56,6 +56,7 @@ function fakeClient(handler) {
     auth: {
       async getSession() { return { data: { session: client.session }, error: null }; },
       async signInWithOtp(a) { calls.push({ op: 'otp', args: a }); return { data: {}, error: null }; },
+      async signInWithOAuth(a) { calls.push({ op: 'oauth', args: a }); return client.oauthError ? { data: null, error: client.oauthError } : { data: { url: 'https://accounts.google.test/' }, error: null }; },
       async signOut() { calls.push({ op: 'signout' }); return { error: null }; },
       onAuthStateChange(cb) { client._authCb = cb; return { data: { subscription: { unsubscribe() { client._authCb = null; } } } }; }
     }
@@ -426,6 +427,14 @@ const stripComments = src => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^
     client._authCb('SIGNED_IN', { user: { id: U1, email: 'driver@example.test', role: 'authenticated' } }); client._authCb('SIGNED_OUT', null);
     eq(seen, [[U1, 'SIGNED_IN'], [null, 'SIGNED_OUT']], 'events'); off(); eq(client._authCb, null, 'unsubscribed');
     await A.auth.signOut(); eq(client.calls.filter(c => c.op === 'signout').length, 1, 'sign out');
+  });
+  await test('auth: Google sign-in returns to this page on the profile view; a provider error is mapped, not thrown raw', async () => {
+    const { A, client } = await ready();
+    eq(A.capabilities.google, true, 'capability');
+    eq(await A.auth.signInWithGoogle(), { redirecting: true }, 'result');
+    eq(client.calls.find(c => c.op === 'oauth').args, { provider: 'google', options: { redirectTo: 'https://gearhead.example/?view=profile' } }, 'oauth args');
+    client.oauthError = Object.assign(new Error('Unsupported provider: provider is not enabled'), { status: 400, code: 'validation_failed' });
+    await rejects(A.auth.signInWithGoogle(), e => eq([typeof e.kind, e.name === 'GHPError' || !!e.code], ['string', true], 'mapped'));
   });
   await test('create() waits for DOMContentLoaded so the bootstrap client exists first', async () => {
     const client = fakeClient();

@@ -37,7 +37,7 @@
   function noBackendAdapter() {
     return Object.freeze({
       kind: 'none', isDevelopment: false, status: 'not_provisioned',
-      capabilities: Object.freeze({ magicLink: false, softDelete: false, savedCalculationCreate: false }),
+      capabilities: Object.freeze({ magicLink: false, google: false, softDelete: false, savedCalculationCreate: false }),
       onUnavailable() { return () => {}; },
       auth: Object.freeze({ getUser: async () => null, signIn: async () => { throw unavailable(); }, signOut: async () => true, onChange: () => () => {} }),
       entitlement: Object.freeze({ mine: async () => M.ANONYMOUS_ENTITLEMENT, subscriptions: async () => [] })
@@ -58,6 +58,11 @@
   const auth = {
     user: null,
     async signIn(opts) { return adapter.auth.signIn(opts); },
+    get canUseGoogle() { return !!(adapter.capabilities && adapter.capabilities.google && adapter.auth.signInWithGoogle); },
+    async signInWithGoogle() {
+      if (!this.canUseGoogle) throw new M.GHPError('unavailable', 'Google sign-in isn’t available right now. Use the email link instead.');
+      return adapter.auth.signInWithGoogle();
+    },
     async signOut() { return adapter.auth.signOut(); },
     endedAt: 0,
     /* the last auth events on this device, for the "sign in again" card (no tokens, no email) */
