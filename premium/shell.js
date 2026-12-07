@@ -156,6 +156,11 @@
   function signInCard(note = '') {
     if (S.mode === 'no-backend') return `<div class="ghp-card"><h2>Accounts are unavailable right now</h2><p>Gearhead Labs accounts can’t be reached at the moment. Every calculator still works without an account.</p><button class="ghp-btn" data-go="calculators">Open the calculators</button></div>`;
     const dev = S.mode === 'development';
+    /* 2026-12-06: when the browser dropped a session (services.call), say so, with the device's recent auth events for support. */
+    if (!note && S.auth.endedAt && Date.now() - S.auth.endedAt < 30 * 60000) {
+      const log = (S.auth.diagnostics() || []).slice(-12).map(x => `${String(x.t || '').slice(11, 19)}  ${x.ev}${x.session != null ? ' session=' + x.session : ''}${x.stored != null ? ' stored=' + x.stored : ''}${x.ok != null ? ' ok=' + x.ok : ''}${x.status ? ' status=' + x.status : ''}  ${x.host || ''}`).join('\n');
+      note = `<p class="ghp-fine ghp-warn">Your sign-in on this device ended, so Premium couldn’t load your data. Please sign in again, and open the newest email link in this same browser.</p>${log ? `<details class="ghp-fine"><summary>Details for support</summary><pre style="white-space:pre-wrap;font-size:11px">${esc(log)}</pre></details>` : ''}`;
+    }
     return `<div class="ghp-card"><h2>Sign in</h2>${note}${dev ? '<p class="ghp-fine ghp-warn">Development mode: local sign-in, no password, no email. Data stays in this browser.</p>' : '<p>We’ll email you a secure sign-in link.</p>'}
       <form data-form="signin" class="ghp-form" novalidate>${formErrors()}<label>Email<input name="email" type="email" autocomplete="email" inputmode="email" required></label><button class="ghp-btn gold" type="submit">${dev ? 'Sign in (development)' : 'Email me a sign-in link'}</button></form></div>`;
   }

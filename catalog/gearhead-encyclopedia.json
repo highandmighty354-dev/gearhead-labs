@@ -4,7 +4,7 @@
  "generated_from": {
   "catalog": {
    "file": "catalog/gearhead-catalog.json",
-   "sha256": "84f035e03f048accb17cd8a4a1bae8b3b0a70cca090b52b95bd45afdaec7a17d"
+   "sha256": "79c11ad68e7d6453b6d28d01ce1828c163fcadc9d9a0b9e5d183a06a790b8dc8"
   },
   "enrichment": {
    "file": "catalog/encyclopedia-enrichment.json",
@@ -16,7 +16,7 @@
   },
   "models": {
    "file": "premium/models.js",
-   "sha256": "b58eeff2e2f2c2e176f15e8286cda9337cdb2638949dd9e4dd1fe29091ba9586"
+   "sha256": "647914c7ee8a391ffca5928496c5476ef347340800a7e088cf73652ce1f8eeca"
   }
  },
  "entry_types": [
