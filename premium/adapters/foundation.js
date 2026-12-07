@@ -110,6 +110,15 @@
         if (error) throw M.mapError(error, { status: error.status });
         return { pendingVerification: true };
       },
+      /* Google sign-in (2026-12-06): leaves the page for Google, then Supabase returns here with the session in the URL,
+         which the boot client (detectSessionInUrl) stores. No email, so no email rate limit and no browser switching. */
+      async signInWithGoogle() {
+        const redirectTo = (typeof location !== 'undefined') ? location.origin + location.pathname + '?view=profile' : undefined;
+        authLog('google_start');
+        const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
+        if (error) throw M.mapError(error, { status: error.status });
+        return { redirecting: true };
+      },
       async signOut() {
         const { error } = await client.auth.signOut();
         if (error) throw M.mapError(error, { status: error.status });
@@ -208,7 +217,7 @@
 
     return Object.freeze({
       kind: 'foundation', isDevelopment: false,
-      capabilities: Object.freeze({ magicLink: true, softDelete: true, savedCalculationCreate: false }),
+      capabilities: Object.freeze({ magicLink: true, google: true, softDelete: true, savedCalculationCreate: false }),
       get status() { return status; },
       onUnavailable(cb) { unavailableListeners.add(cb); return () => unavailableListeners.delete(cb); },
       probe, auth, entitlement, tables, garage, machines, testSetups, analyses

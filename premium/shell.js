@@ -161,7 +161,9 @@
       const log = (S.auth.diagnostics() || []).slice(-12).map(x => `${String(x.t || '').slice(11, 19)}  ${x.ev}${x.session != null ? ' session=' + x.session : ''}${x.stored != null ? ' stored=' + x.stored : ''}${x.ok != null ? ' ok=' + x.ok : ''}${x.status ? ' status=' + x.status : ''}  ${x.host || ''}`).join('\n');
       note = `<p class="ghp-fine ghp-warn">Your sign-in on this device ended, so Premium couldn’t load your data. Please sign in again, and open the newest email link in this same browser.</p>${log ? `<details class="ghp-fine"><summary>Details for support</summary><pre style="white-space:pre-wrap;font-size:11px">${esc(log)}</pre></details>` : ''}`;
     }
-    return `<div class="ghp-card"><h2>Sign in</h2>${note}${dev ? '<p class="ghp-fine ghp-warn">Development mode: local sign-in, no password, no email. Data stays in this browser.</p>' : '<p>We’ll email you a secure sign-in link.</p>'}
+    const google = !dev && S.auth.canUseGoogle
+      ? `<button class="ghp-btn wide ghp-google" type="button" data-action="signin-google">Continue with Google</button><p class="ghp-fine ghp-or">or get a sign-in link by email</p>` : '';
+    return `<div class="ghp-card"><h2>Sign in</h2>${note}${dev ? '<p class="ghp-fine ghp-warn">Development mode: local sign-in, no password, no email. Data stays in this browser.</p>' : google ? '' : '<p>We’ll email you a secure sign-in link.</p>'}${google}
       <form data-form="signin" class="ghp-form" novalidate>${formErrors()}<label>Email<input name="email" type="email" autocomplete="email" inputmode="email" required></label><button class="ghp-btn gold" type="submit">${dev ? 'Sign in (development)' : 'Email me a sign-in link'}</button></form></div>`;
   }
   const needAccount = (title, kicker) => page(title, kicker, signInCard());
@@ -454,6 +456,7 @@
         case 'delete-analysis': if (!armed(b)) return; await R.analyses.remove(id); say('Analysis deleted.'); return route();
         case 'pin': await R.savedCalculations.pin(id, b.dataset.pinned === '1'); say(b.dataset.pinned === '1' ? 'Pinned.' : 'Unpinned.'); return route();
         case 'delete-saved': if (!armed(b)) return; await R.savedCalculations.remove(id); say('Saved calculation deleted.'); return route();
+        case 'signin-google': b.disabled = true; b.textContent = 'Opening Google…'; try { await S.auth.signInWithGoogle(); } catch (e) { b.disabled = false; b.textContent = 'Continue with Google'; throw e; } return;
         case 'signout': await S.auth.signOut(); say('Signed out.'); return go('home', {}, true);
         case 'dev-plan': if (!S.dev) return; await S.dev.setPlan(b.dataset.plan); say('Development plan: ' + b.textContent.trim()); return route();
         case 'dev-saved': if (!S.dev) return; await S.dev.simulateSavedCalculation({}); say('Simulated a server-filed saved calculation.'); return route();

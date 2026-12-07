@@ -210,6 +210,8 @@
     const auth = Object.freeze({
       async getUser() { const u = currentUser(); return tick(u ? Object.freeze(u) : null); },
       /* Creates the account and profile on first sign-in, as the database's sign-up triggers do. */
+      /* Google sign-in is production-only; capabilities.google is false here, so the shell never offers it. */
+      async signInWithGoogle() { throw new M.GHPError('unavailable', 'Google sign-in isn’t available in development mode.'); },
       async signIn({ email } = {}) {
         email = String(email || '').trim().toLowerCase();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new M.ValidationError({ email: 'Enter a valid email address.' }, 'invalid');
@@ -299,7 +301,7 @@
 
     return Object.freeze({
       kind: 'development', isDevelopment: true,
-      capabilities: Object.freeze({ magicLink: false, softDelete: true, savedCalculationCreate: false }),
+      capabilities: Object.freeze({ magicLink: false, google: false, softDelete: true, savedCalculationCreate: false }),
       get status() { return 'ready'; },
       onUnavailable() { return () => {}; },
       async probe() { return true; },
