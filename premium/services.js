@@ -37,7 +37,7 @@
   function noBackendAdapter() {
     return Object.freeze({
       kind: 'none', isDevelopment: false, status: 'not_provisioned',
-      capabilities: Object.freeze({ magicLink: false, softDelete: false, savedCalculationCreate: false }),
+      capabilities: Object.freeze({ magicLink: false, google: false, softDelete: false, savedCalculationCreate: false }),
       onUnavailable() { return () => {}; },
       auth: Object.freeze({ getUser: async () => null, signIn: async () => { throw unavailable(); }, signOut: async () => true, onChange: () => () => {} }),
       entitlement: Object.freeze({ mine: async () => M.ANONYMOUS_ENTITLEMENT, subscriptions: async () => [] })
@@ -58,7 +58,15 @@
   const auth = {
     user: null,
     async signIn(opts) { return adapter.auth.signIn(opts); },
-    async signOut() { return adapter.auth.signOut(); }
+    get canUseGoogle() { return !!(adapter.capabilities && adapter.capabilities.google && adapter.auth.signInWithGoogle); },
+    async signInWithGoogle() {
+      if (!this.canUseGoogle) throw new M.GHPError('unavailable', 'Google sign-in isn’t available right now. Use the email link instead.');
+      return adapter.auth.signInWithGoogle();
+    },
+    async signOut() { return adapter.auth.signOut(); },
+    endedAt: 0,
+    /* the last auth events on this device, for the "sign in again" card (no tokens, no email) */
+    diagnostics() { try { return adapter.auth.readLog ? adapter.auth.readLog() : []; } catch (e) { return []; } }
   };
 
   /* The single entitlement boundary for the UI. Display only: the database enforces. */
@@ -96,12 +104,26 @@
     requireUser();
     if (!entitlements.has(feature)) throw new M.GHPError('forbidden', message || 'This requires Gearhead Labs Premium.', { upgrade: true });
   };
-  /* Run a repository call; an expired session signs the user out locally. */
+  /* Run a repository call; an expired session signs the user out locally.
+     2026-12-06: a request refused as ANONYMOUS (HTTP 401) while the page shows a signed-in user means the browser lost the session
+     (seen on iPhone Chrome: signed in, then every Premium read refused 17 s later and nothing opened). Re-read the stored session and
+     retry once; if it cannot be recovered, sign out locally and say so, instead of leaving a Premium page that silently shows nothing. */
+  const refusedAsAnonymous = e => !!(e && (e.sessionExpired || (e.status === 401 && e.kind === 'forbidden')));
+  let recovering = null;
   async function call(fn) {
     try { return await fn(); }
     catch (e) {
-      if (e && e.sessionExpired && auth.user) { auth.user = null; emit('auth', null); entitlements.refresh(); }
-      throw e;
+      if (!(auth.user && refusedAsAnonymous(e))) throw e;
+      const log = adapter.auth.log || (() => {});
+      log('request-refused', { status: e.status || null, code: e.code || null });
+      if (!recovering) recovering = (adapter.auth.recover ? adapter.auth.recover() : Promise.resolve(null)).finally(() => { setTimeout(() => { recovering = null; }, 0); });
+      const user = await recovering;
+      if (user) {
+        try { return await fn(); }
+        catch (e2) { if (!refusedAsAnonymous(e2)) throw e2; log('retry-refused', { status: e2.status || null }); }
+      }
+      if (auth.user) { auth.user = null; auth.endedAt = Date.now(); emit('auth', null); entitlements.refresh(); }
+      throw new M.GHPError('session_expired', M.MESSAGES.session_ended, { sessionExpired: true, signIn: true, cause: e });
     }
   }
   const changed = table => emit('data', { table });

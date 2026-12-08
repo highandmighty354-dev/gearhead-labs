@@ -56,6 +56,7 @@ function fakeClient(handler) {
     auth: {
       async getSession() { return { data: { session: client.session }, error: null }; },
       async signInWithOtp(a) { calls.push({ op: 'otp', args: a }); return { data: {}, error: null }; },
+      async signInWithOAuth(a) { calls.push({ op: 'oauth', args: a }); return client.oauthError ? { data: null, error: client.oauthError } : { data: { url: 'https://accounts.google.test/' }, error: null }; },
       async signOut() { calls.push({ op: 'signout' }); return { error: null }; },
       onAuthStateChange(cb) { client._authCb = cb; return { data: { subscription: { unsubscribe() { client._authCb = null; } } } }; }
     }
@@ -427,6 +428,14 @@ const stripComments = src => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^
     eq(seen, [[U1, 'SIGNED_IN'], [null, 'SIGNED_OUT']], 'events'); off(); eq(client._authCb, null, 'unsubscribed');
     await A.auth.signOut(); eq(client.calls.filter(c => c.op === 'signout').length, 1, 'sign out');
   });
+  await test('auth: Google sign-in returns to this page on the profile view; a provider error is mapped, not thrown raw', async () => {
+    const { A, client } = await ready();
+    eq(A.capabilities.google, true, 'capability');
+    eq(await A.auth.signInWithGoogle(), { redirecting: true }, 'result');
+    eq(client.calls.find(c => c.op === 'oauth').args, { provider: 'google', options: { redirectTo: 'https://gearhead.example/?view=profile' } }, 'oauth args');
+    client.oauthError = Object.assign(new Error('Unsupported provider: provider is not enabled'), { status: 400, code: 'validation_failed' });
+    await rejects(A.auth.signInWithGoogle(), e => eq([typeof e.kind, e.name === 'GHPError' || !!e.code], ['string', true], 'mapped'));
+  });
   await test('create() waits for DOMContentLoaded so the bootstrap client exists first', async () => {
     const client = fakeClient();
     const env = load({ client, readyState: 'loading' });
@@ -452,7 +461,9 @@ const stripComments = src => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^
   });
   await test('the Supabase client is touched only by supabase-boot.js (creates it) and foundation.js (uses it), in every frontend file', () => {
     const touch = FILES.filter(f => /\bGH_SUPABASE\b|window\.supabase\b/.test(stripComments(contents[f])));
-    eq(touch.sort(), ['premium/adapters/foundation.js', 'supabase-boot.js'], 'files touching the client');
+    // owner/analytics.js (0501): the separate owner-only dashboard page uses the bootstrap client for sign-in and the
+    // owner-checked analytics_* functions only; it creates no client (check 1) and reads no table.
+    eq(touch.sort(), ['owner/analytics.js', 'premium/adapters/foundation.js', 'supabase-boot.js'], 'files touching the client');
     assert(!/window\.supabase\b/.test(stripComments(FOUNDATION)), 'foundation.js reaches for the library instead of the bootstrap client');
   });
   await test('live premium code: no client creation, no obsolete adapter, no hard deletes, no raw table access', () => {
@@ -473,7 +484,7 @@ const stripComments = src => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^
     const srcs = scripts.map(a => (a.match(/\bsrc="([^"]+)"/) || [])[1]);
     eq(srcs.map(s => s.replace(/\?v=[^"]*$/, '')), ['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js', 'supabase-config.js', 'supabase-boot.js',
       'premium/models.js', 'premium/adapters/foundation.js', 'premium/config.js', 'premium/adapters/dev-local.js', 'premium/services.js', 'premium/engineering-bridge.js',
-      'premium/shell.js', 'app-shell.js', 'final-ui-fix.js'], 'script order');
+      'premium/shell.js', 'app-shell.js', 'final-ui-fix.js', 'analytics-choice.js', 'analytics-config.js', 'analytics.min.js'], 'script order');   // analytics: 0501; choice first; shipped OFF
     const cdn = scripts[0];
     assert(/\bintegrity="sha384-Rj26LVGvoeRVR6\+mwQmFfcR3QOBEwT\+ZmuCWpuiqeTzJpCs0ER4ITAWGb4Hiy3Ok"/.test(cdn) && /\bcrossorigin="anonymous"/.test(cdn), 'SRI + crossorigin on the library');
     eq(srcs.filter(s => /^https?:/.test(s)).length, 1, 'exactly one external script');
@@ -670,6 +681,61 @@ const stripComments = src => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^
     const authEvents = []; S.on('auth', u => authEvents.push(u));
     await rejects(S.repos.machines.list(), e => eq(e.kind, 'session_expired', 'expired'));
     eq([S.auth.user, authEvents], [null, [null]], 'signed out locally');
+  });
+  /* 2026-12-06: on iPhone Chrome the browser dropped a fresh session; Premium reads then went out anonymous (401 / 42501) and nothing opened. */
+  await test('services: a read refused as anonymous while signed in recovers the stored session and retries once', async () => {
+    let probed = false, machineCalls = 0;
+    const client = fakeClient(c => {
+      if (!probed) { probed = true; return undefined; }
+      if (c.op === 'rpc' && c.fn === 'pf_my_entitlement') return { data: [{ plan_key: 'premium', is_premium: true, features: ['garage'], source: 'manual', ends_at: null }], error: null };
+      if (c.table === 'machines') { machineCalls++; return machineCalls === 1 ? pgErr('42501', 'permission denied for table machines', 401)() : { data: [], error: null }; }
+    });
+    client.session = { user: { id: U1, email: 'a@x.test' } };
+    let refreshed = 0;
+    client.auth.refreshSession = async () => { refreshed++; return { data: { session: client.session }, error: null }; };
+    const env = browserEnv({ files: ['models', 'foundation', 'services'], client });
+    const S = env.window.GHP.services; await S.ready;
+    eq(await S.repos.machines.list(), [], 'the retried read succeeds');
+    eq([machineCalls, refreshed, !!S.auth.user, S.auth.endedAt], [2, 1, true, 0], 'one refresh, one retry, still signed in');
+  });
+  await test('services: a dropped session that cannot be recovered signs out locally with a clear message (not a silent empty page)', async () => {
+    let probed = false;
+    const client = fakeClient(c => {
+      if (!probed) { probed = true; return undefined; }
+      if (c.op === 'rpc' && c.fn === 'pf_my_entitlement') return { data: [{ plan_key: 'premium', is_premium: true, features: ['garage'], source: 'manual', ends_at: null }], error: null };
+      if (c.table === 'garages') return pgErr('42501', 'permission denied for table garages', 401)();
+    });
+    client.session = { user: { id: U1, email: 'a@x.test' } };
+    const env = browserEnv({ files: ['models', 'foundation', 'services'], client });
+    const S = env.window.GHP.services; await S.ready;
+    client.session = null;   // the browser lost it
+    await rejects(S.repos.garage.get(), e => eq([e.kind, e.signIn, e.message], ['session_expired', true, env.window.GHP.models.MESSAGES.session_ended], 'clear message'));
+    eq([S.auth.user, S.auth.endedAt > 0], [null, true], 'signed out locally, ending recorded');
+    eq(env.window.GHP.models.mapError({ code: '42501', message: 'permission denied for table plans' }, { status: 401 }).kind, 'forbidden', 'a signed-out visitor still gets a plain permission error');
+  });
+  await test('sign-in: the hourly email limit (429) says so instead of "Something went wrong"', async () => {
+    const { M } = load();
+    for (const e of [{ status: 429, code: 'over_email_send_rate_limit', message: 'email rate limit exceeded' }, { code: 'over_request_rate_limit', message: 'x' }]) {
+      const m = M.mapError(e, { status: e.status });
+      eq([m.kind, m.retry, /in the last hour/.test(m.message)], ['rate_limited', true, true], e.code);
+    }
+  });
+
+  /* PR #29: the published Privacy Policy is kept word for word until the owner approves new wording. The only addition is the
+     analytics control (its text comes from analytics-choice.js). The unapproved draft and its placeholders must not be in
+     any file the site serves. Update PUBLISHED_PRIVACY only together with an owner-approved policy. */
+  await test('privacy: the published Privacy Policy is unchanged (only the analytics control is added) and no draft or placeholder is served', async () => {
+    const PUBLISHED_PRIVACY = '<h1>Privacy Policy</h1><p>Gearhead Labs calculators run in your browser. This policy covers what data we collect and how it is used.</p><h2>Advertising</h2><p>This site may display advertising. Ad providers may use cookies, web beacons, IP addresses and related technologies as required by applicable publisher policies.</p><h2>Contact</h2><p>For privacy questions, use the contact method on our Contact page.</p>';
+    const CONTROL = '<div class="gh-analytics-choice" data-gh-analytics-choice><p data-gh-analytics-status role="status" aria-live="polite">Loading your analytics setting…</p><button type="button" data-gh-analytics-toggle hidden></button></div>';
+    const engine = read('F1_12_4_Gearhead_Labs_Automotive_Math_Encyclopedia_Universal_batch9_1.html');
+    const m = /privacy:\{[^`]*?body:`([\s\S]*?)`/.exec(engine);
+    assert(m, 'privacy page body found');
+    eq(m[1], PUBLISHED_PRIVACY + CONTROL, 'privacy body = published policy + the analytics control');
+    const served = execFileSync('git', ['ls-files', '*.html', '*.js', '*.md'], { cwd: REPO, encoding: 'utf8' }).split('\n')
+      .filter(f => f && !/^(premium\/tests|premium-foundation\/tests|supabase\/|catalog\/|node_modules\/)/.test(f));
+    const bad = [];
+    for (const f of served) { const t = read(f); if (/DRAFT pending legal review|\[CONTACT EMAIL\]|Effective \[DATE\]|\[Legal review\.\]|\[Advertising: describe only if enabled\.\]/.test(t)) bad.push(f); }
+    eq(bad, [], 'files the site serves that contain the draft policy or its placeholders');
   });
 
   const failed = results.filter(r => !r.pass);

@@ -4,7 +4,7 @@
  "generated_from": {
   "catalog": {
    "file": "catalog/gearhead-catalog.json",
-   "sha256": "23690c004a5335ec53bf4308d4fc0586b92deabdf0a38a2cbceb4910134d281e"
+   "sha256": "79c11ad68e7d6453b6d28d01ce1828c163fcadc9d9a0b9e5d183a06a790b8dc8"
   },
   "enrichment": {
    "file": "catalog/encyclopedia-enrichment.json",
@@ -12,11 +12,11 @@
   },
   "page": {
    "file": "F1_12_4_Gearhead_Labs_Automotive_Math_Encyclopedia_Universal_batch9_1.html",
-   "sha256": "fb3992e1e10f29b8c10486f27882d3f74200a1dc06e2ee2bce664fef30f5788b"
+   "sha256": "b9d87c68a0d6d33774eed076d3311c1b1a5f76d70d01759875664d12117fa986"
   },
   "models": {
    "file": "premium/models.js",
-   "sha256": "b58eeff2e2f2c2e176f15e8286cda9337cdb2638949dd9e4dd1fe29091ba9586"
+   "sha256": "647914c7ee8a391ffca5928496c5476ef347340800a7e088cf73652ce1f8eeca"
   }
  },
  "entry_types": [
@@ -97,7 +97,7 @@
    {
     "key": "gasoline",
     "label": "Gasoline Lab",
-    "entries": 224,
+    "entries": 225,
     "route": "index.html?lab=gasoline"
    },
    {
@@ -301,7 +301,7 @@
     "labs": [
      "universal"
     ],
-    "entries": 10
+    "entries": 9
    },
    {
     "name": "FORCED INDUCTION",
@@ -371,7 +371,7 @@
     "labs": [
      "gasoline"
     ],
-    "entries": 25
+    "entries": 26
    },
    {
     "name": "ROAD COURSE",
@@ -385,7 +385,7 @@
     "labs": [
      "universal"
     ],
-    "entries": 15
+    "entries": 16
    },
    {
     "name": "SUSPENSION, TIRES & GEOMETRY",
@@ -523,11 +523,11 @@
   ]
  },
  "counts": {
-  "entries": 806,
+  "entries": 807,
   "concepts": 38,
   "abbreviations": 11,
-  "calculators": 757,
-  "calculators_free": 585,
+  "calculators": 758,
+  "calculators_free": 586,
   "calculators_premium": 172,
   "concept_calculator_links": 79,
   "concept_relations_declared": 52,
@@ -536,7 +536,7 @@
   "review_draft_unreviewed": 13,
   "review_citation_partial": 8,
   "review_citation_verified": 11,
-  "review_generated": 757,
+  "review_generated": 758,
   "review_reviewed": 17,
   "incomplete_description": 14,
   "incomplete_formula": 21,
@@ -1005,11 +1005,12 @@
     }
    ],
    "former_ids": [],
-   "description": "Inside Angle = arctan[Wheelbase ÷ (Turn Radius − Wheelbase÷2)]. Proper Ackermann geometry steers the inside front wheel MORE sharply than the outside wheel in a turn, since the inside wheel follows a tighter-radius arc — this finds that correct inside-wheel angle for a given turn.",
+   "description": "Inside Angle = arctan[Wheelbase ÷ (Turn Radius − Track Width ÷ 2)], with the turn radius measured from the turn centre to the middle of the rear axle. Proper Ackermann geometry steers the inside front wheel MORE sharply than the outside wheel in a turn, since the inside wheel follows a tighter-radius arc — this finds both wheel angles for a given turn.",
    "formula": {
     "inputs": [
      "Wheelbase",
-     "Turn Radius"
+     "Turn Radius",
+     "Front Track Width"
     ],
     "outputs": [
      {
@@ -3144,6 +3145,58 @@
    "incomplete": []
   },
   {
+   "id": "calc.bolt_circle_layout",
+   "type": "calculator",
+   "term": "Bolt Circle Layout (Hole Coordinates)",
+   "letter": "B",
+   "calculator": "bolt_circle_layout",
+   "kind": "calculator",
+   "tier": "free",
+   "lab": "universal",
+   "category": "SHOP & MACHINING",
+   "sections": [
+    {
+     "lab": "universal",
+     "category": "SHOP & MACHINING"
+    }
+   ],
+   "former_ids": [],
+   "description": "Gives the X/Y position of every hole on a bolt circle, for laying out a flange, hub, adapter or pattern by hand, on a mill DRO or in CAD. Origin is the centre of the bolt circle; 0° is the 3 o’clock position and angles run counter-clockwise. Hole k: X = r·cos(θ₀ + (k−1)·360°/n), Y = r·sin(θ₀ + (k−1)·360°/n).",
+   "formula": {
+    "inputs": [
+     "Bolt Circle Diameter (PCD)",
+     "Number of Holes",
+     "First Hole Angle"
+    ],
+    "outputs": [
+     {
+      "name": "Hole-to-Hole Spacing",
+      "unit": "in"
+     },
+     {
+      "name": "Angular Spacing",
+      "unit": "°"
+     },
+     {
+      "name": "Bolt Circle Radius",
+      "unit": "in"
+     }
+    ]
+   },
+   "concepts": [],
+   "provenance": {
+    "identity": "catalog/gearhead-catalog.json",
+    "description": "engine help text (headerHTML)",
+    "formula": "engine formula registry"
+   },
+   "review": {
+    "status": "generated",
+    "reviewer": null,
+    "verified": null
+   },
+   "incomplete": []
+  },
+  {
    "id": "calc.bolt_pattern",
    "type": "calculator",
    "term": "Bolt Pattern (PCD)",
@@ -5179,7 +5232,7 @@
     }
    ],
    "former_ids": [],
-   "description": "Consolidates the four valve events, centerlines, LSA, duration and overlap at one measurement lift.",
+   "description": "Consolidates the four valve events, centerlines, LSA, duration and overlap at one measurement lift. The recommended (cam card) intake centerline is kept as entered; the events use the installed centerline = recommended − advance.",
    "formula": null,
    "concepts": [
     "term.intake-valve-closing"
@@ -5314,7 +5367,7 @@
     }
    ],
    "former_ids": [],
-   "description": "EVO and EVC are derived from exhaust duration and exhaust centerline using the same lift reference.",
+   "description": "EVO and EVC are derived from exhaust duration and exhaust centerline using the same lift reference. Installed Intake Centerline = recommended (cam card) ICL − advance, and Exhaust Centerline = 2 × LSA − installed Intake Centerline.",
    "formula": null,
    "concepts": [],
    "provenance": {
@@ -5352,7 +5405,7 @@
    "formula": {
     "inputs": [
      "LSA",
-     "Installed Advance (+) / Retard (−)",
+     "Total Advance vs LSA (+) / Retard (−)",
      "Desired Intake Centerline"
     ],
     "outputs": [
@@ -5396,7 +5449,7 @@
     }
    ],
    "former_ids": [],
-   "description": "IVC at a stated lift reference is derived from intake duration and intake centerline. Earlier IVC generally increases effective compression, all else equal.",
+   "description": "IVC at a stated lift reference is derived from intake duration and the installed intake centerline (recommended cam-card ICL − advance). Earlier IVC generally increases effective compression, all else equal.",
    "formula": null,
    "concepts": [
     "term.intake-valve-closing"
@@ -6114,10 +6167,16 @@
    "former_ids": [],
    "description": "Pro tree: all 3 ambers flash simultaneously, then green 0.4 sec later. Sportsman tree: ambers flash sequentially 0.5 sec apart, then green 0.5 sec after the last amber — giving more time to anticipate but requiring precise sequential timing.",
    "formula": {
-    "inputs": [],
+    "inputs": [
+     "Tree Type"
+    ],
     "outputs": [
      {
-      "name": "Total Tree Time to Green (Pro tree)",
+      "name": "Green Light After First Amber",
+      "unit": "sec"
+     },
+     {
+      "name": "Perfect Reaction Time",
       "unit": "sec"
      }
     ]
@@ -7476,6 +7535,10 @@
      },
      {
       "name": "Estimated Cranking Pressure",
+      "unit": "psi"
+     },
+     {
+      "name": "Absolute Cranking Pressure",
       "unit": "psi"
      }
     ]
@@ -11733,7 +11796,7 @@
     }
    ],
    "former_ids": [],
-   "description": "Uses a volume-weighted ethanol balance. E85 content varies by season and fuel source, so enter the tested ethanol content when accuracy matters.",
+   "description": "Uses a volume-weighted ethanol balance. E85 content varies by season and fuel source, so enter the tested ethanol content when accuracy matters. Fuel to Remove / Replace assumes you refill with ethanol-free gasoline (E0); refilling with E10 pump gas means draining a little more.",
    "formula": {
     "inputs": [
      "Current Fuel Volume",
@@ -11748,6 +11811,10 @@
      },
      {
       "name": "Fuel to Remove / Replace",
+      "unit": "gal"
+     },
+     {
+      "name": "Fuel in Tank After Adding",
       "unit": "gal"
      },
      {
@@ -17714,6 +17781,53 @@
    "incomplete": []
   },
   {
+   "id": "calc.hp_eighth_mile",
+   "type": "calculator",
+   "term": "HP from 1/8 Mile",
+   "letter": "H",
+   "calculator": "hp_eighth_mile",
+   "kind": "calculator",
+   "tier": "free",
+   "lab": "gasoline",
+   "category": "PERFORMANCE",
+   "sections": [
+    {
+     "lab": "gasoline",
+     "category": "PERFORMANCE"
+    }
+   ],
+   "former_ids": [],
+   "description": "Estimates flywheel horsepower from a 1/8 mile ET. The ET is converted to an equivalent 1/4 mile ET with the same 1.569× multiplier as the 1/8 to 1/4 Mile ET Converter, then run through the 1/4 mile ET formula used by HP from 1/4 Mile: HP = weight ÷ (ET ÷ 6.290)³.",
+   "formula": {
+    "inputs": [
+     "Vehicle Weight (with driver)",
+     "1/8 Mile Elapsed Time"
+    ],
+    "outputs": [
+     {
+      "name": "Estimated Flywheel Horsepower",
+      "unit": "HP"
+     },
+     {
+      "name": "Equivalent 1/4 Mile ET",
+      "unit": "sec"
+     }
+    ]
+   },
+   "concepts": [],
+   "provenance": {
+    "identity": "catalog/gearhead-catalog.json",
+    "description": "engine help text (headerHTML)",
+    "formula": "engine formula registry"
+   },
+   "review": {
+    "status": "generated",
+    "reviewer": null,
+    "verified": null
+   },
+   "incomplete": []
+  },
+  {
    "id": "calc.hp_from_specs",
    "type": "calculator",
    "term": "HP from CID/CR/RPM/VE",
@@ -19052,51 +19166,6 @@
      {
       "name": "Injector Duty Cycle",
       "unit": "%"
-     }
-    ]
-   },
-   "concepts": [],
-   "provenance": {
-    "identity": "catalog/gearhead-catalog.json",
-    "description": "engine help text (headerHTML)",
-    "formula": "engine formula registry"
-   },
-   "review": {
-    "status": "generated",
-    "reviewer": null,
-    "verified": null
-   },
-   "incomplete": []
-  },
-  {
-   "id": "calc.insurance_estimator",
-   "type": "calculator",
-   "term": "Insurance Premium Estimator",
-   "letter": "I",
-   "calculator": "insurance_estimator",
-   "kind": "calculator",
-   "tier": "free",
-   "lab": "universal",
-   "category": "FINANCE & OWNERSHIP",
-   "sections": [
-    {
-     "lab": "universal",
-     "category": "FINANCE & OWNERSHIP"
-    }
-   ],
-   "former_ids": [],
-   "description": "Rough estimate based on vehicle value, driver age, horsepower, and driving record. Actual rates vary significantly by state, insurer, coverage limits, and credit — use this only as a ballpark.",
-   "formula": {
-    "inputs": [
-     "Vehicle Value",
-     "Driver Age",
-     "Horsepower",
-     "Clean Driving Record"
-    ],
-    "outputs": [
-     {
-      "name": "Est. Annual Premium",
-      "unit": "$"
      }
     ]
    },
@@ -28257,7 +28326,7 @@
     }
    ],
    "former_ids": [],
-   "description": "Smoke-Limited Fuel = Airflow ÷ Minimum Allowable Lambda. The maximum fuel a diesel can be fed at a given airflow before dropping below the minimum lambda where visible smoke and excess particulate emissions begin — a hard ceiling on fueling that airflow alone doesn’t reveal.",
+   "description": "Smoke-Limited Fuel = Airflow ÷ (Minimum Allowable Lambda × 14.5, the stoichiometric air/fuel ratio of diesel). The maximum fuel a diesel can be fed at a given airflow before dropping below the minimum lambda where visible smoke and excess particulate emissions begin — a hard ceiling on fueling that airflow alone doesn’t reveal.",
    "formula": {
     "inputs": [
      "Airflow",
@@ -29302,12 +29371,17 @@
    "formula": {
     "inputs": [
      "Your Total Time (RT+ET)",
-     "Opponent Total Time (RT+ET)"
+     "Opponent Total Time (RT+ET)",
+     "Trap Speed (trailing car)"
     ],
     "outputs": [
      {
-      "name": "${win?'YOU WIN':'OPPONENT WINS'}",
+      "name": "Margin of Victory",
       "unit": "sec"
+     },
+     {
+      "name": "Margin at the Stripe",
+      "unit": "ft"
      }
     ]
    },
@@ -29551,18 +29625,26 @@
     }
    ],
    "former_ids": [],
-   "description": "Calculates a solid sway bar spring rate and its contribution to total roll stiffness. Larger diameter = much stiffer (4th power). Longer arm = softer.",
+   "description": "Calculates a solid sway bar spring rate and its contribution to total roll stiffness. Larger diameter = much stiffer (4th power). Longer arm = softer. Roll stiffness = bar rate × motion ratio² × track width² × π/180 per degree. The motion ratio is how far the end link moves per inch of wheel travel: on independent suspension, measure from the lower-arm inner pivot to the end-link mount and divide by the lower-arm length (pivot to ball joint); on a solid axle, it is the end-link spacing ÷ track width.",
    "formula": {
     "inputs": [
      "Arm Length",
      "Bar Wire Diameter",
      "Bar Length (between arms)",
-     "Track Width"
+     "Track Width",
+     "Suspension Type",
+     "End-Link Mount, Distance from Lower-Arm Inner Pivot",
+     "Lower-Arm Length (inner pivot to ball joint)",
+     "End-Link Spacing (centre to centre)"
     ],
     "outputs": [
      {
       "name": "Bar Spring Rate",
       "unit": "lbs/in"
+     },
+     {
+      "name": "Motion Ratio (link ÷ wheel travel)",
+      "unit": ""
      },
      {
       "name": "Roll Stiffness Added",

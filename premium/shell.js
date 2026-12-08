@@ -181,11 +181,18 @@
   function signInCard(note = '') {
     if (S.mode === 'no-backend') return `<div class="ghp-card"><h2>Accounts are unavailable right now</h2><p>Gearhead Labs accounts can’t be reached at the moment. Every calculator still works without an account.</p><button class="ghp-btn" data-go="calculators">Open the calculators</button></div>`;
     const dev = S.mode === 'development';
-    return `<div class="ghp-card"><h2>Sign in</h2>${note}${dev ? '<p class="ghp-fine ghp-warn">Development mode: local sign-in, no password, no email. Data stays in this browser.</p>' : '<p>We’ll email you a secure sign-in link.</p>'}
+    /* 2026-12-06: when the browser dropped a session (services.call), say so, with the device's recent auth events for support. */
+    if (!note && S.auth.endedAt && Date.now() - S.auth.endedAt < 30 * 60000) {
+      const log = (S.auth.diagnostics() || []).slice(-12).map(x => `${String(x.t || '').slice(11, 19)}  ${x.ev}${x.session != null ? ' session=' + x.session : ''}${x.stored != null ? ' stored=' + x.stored : ''}${x.ok != null ? ' ok=' + x.ok : ''}${x.status ? ' status=' + x.status : ''}  ${x.host || ''}`).join('\n');
+      note = `<p class="ghp-fine ghp-warn">Your sign-in on this device ended, so Premium couldn’t load your data. Please sign in again, and open the newest email link in this same browser.</p>${log ? `<details class="ghp-fine"><summary>Details for support</summary><pre style="white-space:pre-wrap;font-size:11px">${esc(log)}</pre></details>` : ''}`;
+    }
+    const google = !dev && S.auth.canUseGoogle
+      ? `<button class="ghp-btn wide ghp-google" type="button" data-action="signin-google">Continue with Google</button><p class="ghp-fine ghp-or">or get a sign-in link by email</p>` : '';
+    return `<div class="ghp-card"><h2>Sign in</h2>${note}${dev ? '<p class="ghp-fine ghp-warn">Development mode: local sign-in, no password, no email. Data stays in this browser.</p>' : google ? '' : '<p>We’ll email you a secure sign-in link.</p>'}${google}
       <form data-form="signin" class="ghp-form" novalidate>${formErrors()}<label>Email<input name="email" type="email" autocomplete="email" inputmode="email" required></label><button class="ghp-btn gold" type="submit">${dev ? 'Sign in (development)' : 'Email me a sign-in link'}</button></form></div>`;
   }
   const needAccount = (title, kicker) => page(title, kicker, signInCard());
-  /* 606 Free calculators minus the 21 migrated to Premium (2026-10-06) = 585. The exclusion list comes from
+  /* 607 Free calculators minus the 21 migrated to Premium (2026-10-06) = 586 (585, plus hp_eighth_mile and bolt_circle_layout 2026-12-03, less insurance_estimator retired 2026-12-05). The exclusion list comes from
      M.PREMIUM_CALC_IDS (premium/models.js), the same single source of truth catalog/build-catalog.js and the
      calculator engine's own gating shim (premium-calculator-gating.js) read, so this can never drift from them. */
   function freeCount() {
@@ -193,8 +200,8 @@
       const w = window.GHShell.frame.contentWindow;
       const premiumIds = JSON.stringify(M.PREMIUM_CALC_IDS.values());
       const n = w.eval(`CALCS.filter(c=>c.id!=='dashboard'&&c.layer!=='engineering'&&!(${premiumIds}).includes(c.id)).length`);
-      return n || 585;
-    } catch (e) { return 585; }
+      return n || 586;
+    } catch (e) { return 586; }
   }
   async function linkNames() {
     const [ms, ts] = await Promise.all([R.machines.list(), R.testSetups.list()]);
@@ -476,6 +483,7 @@
         case 'delete-analysis': if (!armed(b)) return; await R.analyses.remove(id); say('Analysis deleted.'); return route();
         case 'pin': await R.savedCalculations.pin(id, b.dataset.pinned === '1'); say(b.dataset.pinned === '1' ? 'Pinned.' : 'Unpinned.'); return route();
         case 'delete-saved': if (!armed(b)) return; await R.savedCalculations.remove(id); say('Saved calculation deleted.'); return route();
+        case 'signin-google': b.disabled = true; b.textContent = 'Opening Google…'; try { await S.auth.signInWithGoogle(); } catch (e) { b.disabled = false; b.textContent = 'Continue with Google'; throw e; } return;
         case 'signout': await S.auth.signOut(); say('Signed out.'); return go('home', {}, true);
         case 'checkout': {
           b.disabled = true; const r = await R.billing.checkout(b.dataset.interval);

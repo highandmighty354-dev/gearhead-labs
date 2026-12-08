@@ -611,13 +611,6 @@
    "unit": "lbs"
   },
   {
-   "calc": "insurance_estimator",
-   "id": "hp_ins",
-   "quantity": "HP",
-   "label": "Horsepower",
-   "unit": "HP"
-  },
-  {
    "calc": "trap_speed_hp_check",
    "id": "wt_check",
    "quantity": "weight",

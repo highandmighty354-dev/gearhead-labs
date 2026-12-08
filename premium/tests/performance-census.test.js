@@ -47,6 +47,9 @@ const ADDED = [
     [c, 'OUT|Engine curve peak|lb-ft', 'ENGINE_TORQUE', 'the "peak X lb-ft @ rpm" line of the Engine Curve block - literal text outside the result helpers'],
     [c, 'OUT|Engine curve peak|HP', 'ENGINE_POWER', 'the same line when the curve is a power curve (reachable only through window._ghmCurveMode, see GH-DEF-029)'],
   ]),
+  /* 2026-12-05: the Universal Unit Converter's answer is now filled in the same render pass (it used to arrive on a timer, after the census read the page), so its
+     torque and power results are seen and classified: user-chosen units, shown exactly as converted (RETAIN-CONVERTER). */
+  ...['lb-ft', 'lb-in', 'Nm', 'W', 'kW', 'HP', 'PS'].map(u => ['universal_automotive_converter', `OUT|Converted Value|${u}`, 'RETAIN-CONVERTER', 'Universal Unit Converter result in a torque or power unit the person chose']),
   /* Batch 11a (2026-10-14): new calculators, classified when they were written */
   ['chassis_torsional_stiffness', 'OUT|Applied Torque|lb-ft', 'RETAIN-COMPONENT', 'Batch 11a: the couple a torsion rig applies to a chassis, a structural test moment'],
   ['press_fit_interference', 'OUT|Torque Capacity|lb-ft', 'DRIVELINE_TORQUE', 'Batch 11a: the slip torque of a hub pressed on a shaft'],
@@ -88,9 +91,13 @@ const ADDED = [
   ['power_split_device_kinematics', 'OUT|MG2 Power|kW', 'EV_POWER', 'Batch 14 final pair: MG2 power, signed (D-14-6)'],
   ['power_split_device_kinematics', 'OUT|Output Power|kW', 'EV_POWER', 'Batch 14 final pair: output power (D-14-6)'],
   ['power_split_device_kinematics', 'OUT|Electrical Path Loss|W', 'RETAIN-ACCESSORY', 'Batch 14 final pair: electrical-path loss in W (S2-1 rule)'],
+  /* 2026-12-03: HP from 1/8 Mile (free addition), classified like HP from 1/4 Mile */
+  ['hp_eighth_mile', 'OUT|Estimated Flywheel Horsepower|HP', 'ENGINE_POWER', 'free addition 2026-12-03: flywheel HP from a 1/8 mile ET, the same category as hp_quarter_mile'],
 ];
 /* inventory rows the table does not carry: [calc, kind, key, why] */
-const DROPPED = [];
+const DROPPED = [
+  ['insurance_estimator', 'IN', 'hp_ins', 'calculator retired 2026-12-05 (owner decision: a rule of thumb cannot quote insurance with useful accuracy)'],
+];
 /* rows that are drawn only in a mode the default scan does not reach: they are in the table and need not be seen. [calc, key, why] */
 const CONDITIONAL = [
   ['ohms_law', 'OUT|Power|W', 'only in the stored Solve-for-P mode'],
@@ -101,7 +108,7 @@ const CONDITIONAL = [
 const HELPERLESS = [
   ['bsfc', 'OUT|BSFC|lb/hp-hr', 'BSFC result drawn by hand-written markup (RETAIN-BSFC)'],
   ...['btu_hr_to_kw|OUT|kW|kW', 'hp_to_kw|OUT|kW|kW', 'hp_to_ps|OUT|PS|PS', 'kw_to_hp|OUT|Horsepower|HP', 'lbft_to_lbin|OUT|lb-in|lb-in', 'lbft_to_nm|OUT|N·m|N·m', 'lbin_to_lbft|OUT|lb-ft|lb-ft',
-      'lbin_to_nm|OUT|N·m|N·m', 'nm_to_lbft|OUT|lb-ft|lb-ft', 'nmm_to_lbft|OUT|Torque|lb-in', 'ps_to_hp|OUT|Horsepower|HP'].map(k => { const [c, ...r] = k.split('|'); return [c, r.join('|'), 'converter output drawn by the converter renderer (RETAIN-CONVERTER)']; }),
+      'lbin_to_nm|OUT|N·m|N·m', 'nm_to_lbft|OUT|lb-ft|lb-ft', 'nmm_to_lbft|OUT|Torque|lb-in', 'ps_to_hp|OUT|Horsepower|HP', 'universal_automotive_converter|OUT|Converted Value|lb-ft', 'universal_automotive_converter|OUT|Converted Value|lb-in', 'universal_automotive_converter|OUT|Converted Value|Nm', 'universal_automotive_converter|OUT|Converted Value|W', 'universal_automotive_converter|OUT|Converted Value|kW', 'universal_automotive_converter|OUT|Converted Value|HP', 'universal_automotive_converter|OUT|Converted Value|PS'].map(k => { const [c, ...r] = k.split('|'); return [c, r.join('|'), 'converter output drawn by the converter renderer (RETAIN-CONVERTER)']; }),
 ];
 
 const approx = (got, want, rel, abs = 0) => within(got, want, abs + rel * Math.abs(want)); // GH-DEF-037: guarded
@@ -238,6 +245,7 @@ async function run(enginePath) {
   let unitBad = 0, valueBad = 0, retainBad = 0, seenRows = 0; const unitDetail = [], valueDetail = [], retainDetail = [];
   for (const r of INV.rows) {
     if (r.key === 'Motor Power (HP row)') continue;                       // checked with the retained rows
+    if (DROPPED.some(d => d[0] === r.calc && d[1] === r.kind && d[2] === r.key)) continue;   // dropped on purpose (retired calculators)
     const cat = r.cat; const P = POLICY[cat];
     for (const sys of ['imperial', 'metric']) {
       const ref = rowsByCombo['auto/auto/' + sys + '/' + r.calc], refRow = ref && find(ref, r);

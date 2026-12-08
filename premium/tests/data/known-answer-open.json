@@ -1,0 +1,4 @@
+{
+ "_doc": "Known-open ledger for premium/tests/known-answer-critical.test.js. Each key is a case that fails today because of the named, still-OPEN register entry in docs/DEFERRED-WORK-REGISTER.md. Remove a key in the same change that fixes its defect; the test fails if a listed case passes. premium/tests/register-check.js checks every id here names an open entry.",
+ "open": {}
+}

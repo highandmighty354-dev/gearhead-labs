@@ -29,12 +29,12 @@
        not the engine's regular expressions), and contains no duplicate;
      - the "N RESULTS" header equals the number listed; a no-result query shows 0 RESULTS and the "No calculators match" message;
      - a successful search, then a failed one, then the first one again: no stale results, the same list both times;
-     - clearing the box restores the full catalogue: the per-lab counts are Gasoline 198, Diesel 42, EV 45, Towing 28, Universal 430 (743, the
-       Dashboard entry not counted) and the menu lists 743 calculators;
+     - clearing the box restores the full catalogue: the per-lab counts are Gasoline 199, Diesel 42, EV 45, Towing 28, Universal 430 (744, the
+       Dashboard entry not counted) and the menu lists 744 calculators;
      - Premium badges: in the results for "piston" exactly the Premium calculators carry the PREMIUM tag;
      - a query typed before the shell has settled is still the one on screen afterwards;
      - clicking a result opens that calculator; no page errors.
-   EXHAUSTIVE (desktop, natural order): the exact title of every one of the 743 calculators, and for every fifth one an upper-case variant with
+   EXHAUSTIVE (desktop, natural order): the exact title of every one of the 744 calculators, and for every fifth one an upper-case variant with
    hyphens for spaces, is entered in the box (Playwright fill(), which fires the box's input event; typing 900 titles key by key would add many
    minutes): the calculator is first, or first among the calculators that share its name; every result equals the reference; original-rule matches
    are never listed after a word-rule-only match; catalogue order is kept within each tier; no duplicates.
@@ -104,7 +104,7 @@ const EXPECTED = [
   ['torq', null, 'partial word (list checked against the reference; must contain hp_from_torque)', 'hp_from_torque'],
   ['zzqxv nonexistent', [], 'genuine no-match']
 ];
-const EXPECTED_LABS = { 'GASOLINE LAB': 198, 'DIESEL LAB': 42, 'EV LAB': 45, 'TOWING LAB': 28, 'UNIVERSAL LAB': 430 };
+const EXPECTED_LABS = { 'GASOLINE LAB': 199, 'DIESEL LAB': 42, 'EV LAB': 45, 'TOWING LAB': 28, 'UNIVERSAL LAB': 430 };
 
 /* REFERENCE: the specified rule, written separately from the engine (character loops instead of the engine's regular expressions).
      tier 1  the query and the name are equal once lower-cased with every run of characters that are not letters or digits (any script) made one space;
@@ -206,7 +206,7 @@ async function oneLoad(browser, port, label, { viewport = { width: 1280, height:
   const all = await fr.evaluate(() => CALCS.map(c => ({ id: c.id, name: String(c.name), cat: String(c.cat) })));
   const CALCS = all.filter(x => x.id !== 'dashboard');
   const premiumIds = new Set(await page.evaluate(() => GHP.models.PREMIUM_CALC_IDS.values()));
-  c('catalogue: 743 calculators plus the Dashboard entry, no duplicate id', CALCS.length === 743 && all.length === 744 && new Set(CALCS.map(x => x.id)).size === 743,
+  c('catalogue: 744 calculators plus the Dashboard entry, no duplicate id', CALCS.length === 744 && all.length === 745 && new Set(CALCS.map(x => x.id)).size === 744,
     `${CALCS.length} calculators, ${all.length} entries, ${new Set(CALCS.map(x => x.id)).size} distinct ids`);
 
   /* 2. one search implementation */
@@ -237,8 +237,8 @@ async function oneLoad(browser, port, label, { viewport = { width: 1280, height:
     `${ok1.items.length}, then ${none.items.length}, then ${ok2.items.length}`);
   const cleared = await type('');
   const labsGot = Object.fromEntries(cleared.labs);
-  c('clearing restores the full catalogue (198 / 42 / 45 / 28 / 430 = 743)', cleared.header === null && cleared.home && JSON.stringify(labsGot) === JSON.stringify(EXPECTED_LABS)
-    && cleared.items.length === 743 && cleared.foreignHosts.length === 0,
+  c('clearing restores the full catalogue (199 / 42 / 45 / 28 / 430 = 744)', cleared.header === null && cleared.home && JSON.stringify(labsGot) === JSON.stringify(EXPECTED_LABS)
+    && cleared.items.length === 744 && cleared.foreignHosts.length === 0,
     `header ${cleared.header}, home ${cleared.home}, labs ${JSON.stringify(labsGot)}, ${cleared.items.length} menu items`);
   c('full menu: PREMIUM tag on exactly the Premium calculators', cleared.items.every(i => i.premium === premiumIds.has(i.id)) && cleared.items.filter(i => i.premium).length === premiumIds.size,
     `${cleared.items.filter(i => i.premium).length} tagged, ${premiumIds.size} Premium ids`);
@@ -273,7 +273,7 @@ async function oneLoad(browser, port, label, { viewport = { width: 1280, height:
     }
     await input.fill('');
     const n = queries.length;
-    c(`exhaustive: every exact title (743) and ${n - 743} upper-case / hyphen variants list their calculator first among its namesakes`, !bad.first.length, `${bad.first.length}/${n}: ${bad.first.slice(0, 5).join(' | ')}`);
+    c(`exhaustive: every exact title (744) and ${n - 744} upper-case / hyphen variants list their calculator first among its namesakes`, !bad.first.length, `${bad.first.length}/${n}: ${bad.first.slice(0, 5).join(' | ')}`);
     c('exhaustive: every list equals the reference', !bad.ref.length, `${bad.ref.length}/${n}: ${bad.ref.slice(0, 5).join(' | ')}`);
     c('exhaustive: original-rule matches never listed after a word-rule-only match', !bad.precedence.length, `${bad.precedence.length}/${n}: ${bad.precedence.slice(0, 5).join(' | ')}`);
     c('exhaustive: catalogue order kept inside each tier', !bad.order.length, `${bad.order.length}/${n}: ${bad.order.slice(0, 5).join(' | ')}`);
