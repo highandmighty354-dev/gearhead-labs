@@ -98,16 +98,15 @@ Status (2026-11-05): **implemented and tested without a Stripe account; not depl
 
    Use Stripe's test clocks for the trial end and renewal. These are the **still unverified** parts: real payload shapes, real timing, the portal configuration and the 3-D Secure flow.
 
-## Decisions for Trent
-1. **How test (and later live) price ids reach `plan_prices`.** `plan_prices` is reference data that only a migration can write, and test and live ids differ.
-   - Proposal: a test-only SQL seed applied only to the TEST project.
-   - Later, one reviewed migration with the live ids, through the Option B package process.
-2. **One free trial per account.** Implemented: an account that ever had a subscription gets no second trial. Confirm.
-3. **Failed payment at trial end.** The existing rule (0402) keeps access while `past_due`, until the period end. After a declined first charge, that can mean up to a month of access while Stripe retries.
-   - Option A: Stripe "cancel subscription after all retries fail", with a short retry window (for example 7 days).
-   - Option B: a migration that ends access sooner when `past_due`.
-   - Option A needs no code change.
-4. **Cancellation in the portal:** at period end (recommended) or immediately.
-5. **Promotion codes:** off (`allow_promotion_codes: false`). Confirm.
-6. **Sales tax:** Stripe Tax is not enabled. Decide with an accountant before live charges. This document is not tax or legal advice.
-7. **Before live:** the terms of service, refund policy and privacy policy need to mention billing; then a separate, reviewed "go live" change.
+## Owner decisions (Trent, 2026-12-08: "yes to all")
+- **One free trial per account:** confirmed. An account that ever had a subscription gets no second trial (built in).
+- **Failed payment at trial end / renewal:** Option A confirmed. Stripe cancels the subscription after all retries fail, with a 7-day retry window. This is a Stripe Billing setting; no code change.
+- **Cancellation in the portal:** at period end, confirmed (tested on staging 2026-12-08). The Profile page now says "Cancelled. You keep Premium until …".
+- **Promotion codes:** off, confirmed (`allow_promotion_codes: false`).
+- **Test price ids:** seeded on the staging (TEST) project only, 2026-12-07. Live ids later through one reviewed migration.
+
+Staging end-to-end test (2026-12-07/08, Stripe sandbox): checkout with a 14-day trial ✓, webhook to access ✓, cancel at period end ✓, declined card (`4000 0000 0000 0002`) gives no access ✓.
+
+## Still open before live
+1. **Sales tax:** Stripe Tax is not enabled. Decide with an accountant before live charges. This document is not tax or legal advice.
+2. **Before live:** the terms of service, refund policy and privacy policy need to mention billing; then a separate, reviewed "go live" change.

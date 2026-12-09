@@ -147,6 +147,16 @@ async function lockedCta(page, port) {
     await page.evaluate(() => GHP.services.dev.setPlan('free'));
     await page.goto(`http://localhost:${port}/?view=profile&checkout=success`); await ready(page); await page.waitForSelector('[data-checkout-notice]');
     check('ON: return from Checkout (success) before access arrives: "setting up" notice, no grant claimed', (await page.evaluate(READ)).notice === 'pending', 'notice');
+    /* Cancelled-but-running subscription (owner request 2026-12-08): the Plan card says so plainly. */
+    const stubbed = await page.evaluate(() => { const B = GHP.services.repos.billing; try {
+      B.subscriptions = async () => [{ status: 'trialing', cancelAtPeriodEnd: true, periodEnd: '2026-12-22T03:25:18Z', isTrialing: true }]; return B.subscriptions.length === 0; } catch (e) { return false; } });
+    if (stubbed) {
+      await page.goto(`http://localhost:${port}/?view=calculators`); await ready(page);
+      await page.evaluate(() => { const B = GHP.services.repos.billing; B.subscriptions = async () => [{ status: 'trialing', cancelAtPeriodEnd: true, periodEnd: '2026-12-22T03:25:18Z', isTrialing: true }]; });
+      await page.click('[data-go="profile"], a[href*="view=profile"]'); await page.waitForSelector('[data-cancel-note]');
+      const note = await page.evaluate(() => document.querySelector('[data-cancel-note]').textContent.replace(/\s+/g, ' ').trim());
+      check('ON: a cancelled subscription still running shows "Cancelled. You keep Premium until … won’t be charged"', /^Cancelled\. You keep Premium until Dec (21|22), 2026 and won’t be charged after that/.test(note), note);
+    } else check('ON: billing repository can be stubbed for the cancel-note check', false, 'repos.billing is frozen');
     check('ON: no page errors', env.errors.length === 0, env.errors.join(' | '));
     await env.ctx.close(); }
 

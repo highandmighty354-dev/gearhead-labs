@@ -293,6 +293,9 @@
       const planRows = [['Plan', M.planLabel(ent, sub)], ent.isPremium && ent.source ? ['Source', SOURCE_LABEL[ent.source]] : null,
         ent.endsAt ? ['Access until', date(ent.endsAt)] : null, sub ? ['Subscription', sub.status.replace(/_/g, ' ')] : null,
         sub && sub.periodEnd ? [sub.cancelAtPeriodEnd ? 'Ends' : 'Renews', date(sub.periodEnd)] : null].filter(Boolean);
+      /* Owner request 2026-12-08: a cancelled-but-still-running subscription must say so plainly (status alone read "trialing"). */
+      const cancelNote = sub && sub.cancelAtPeriodEnd && sub.status !== 'canceled' && sub.periodEnd
+        ? `<p class="ghp-cancel-note" data-cancel-note><strong>Cancelled.</strong> You keep Premium until ${esc(date(sub.periodEnd))} and won’t be charged after that. Changed your mind? Use Manage billing to renew.</p>` : '';
       const dev = S.dev ? `<div class="ghp-card ghp-devpanel"><h2>Development tools</h2><p class="ghp-fine ghp-warn">Local stand-ins for server-side actions. They are not subscriptions and never exist in production.</p>
           <div class="ghp-cta-row">${[['free', 'Free / lapsed'], ['trial', 'Trial'], ['premium', 'Premium']].map(([pl, lab]) => `<button class="ghp-btn" data-action="dev-plan" data-plan="${pl}">${lab}</button>`).join('')}</div>
           <div class="ghp-cta-row"><button class="ghp-btn" data-action="dev-saved">Simulate a server-filed saved calculation</button></div>
@@ -306,7 +309,7 @@
           ${field('Experience level', `<select name="experience_level">${opt(enumOpts('experience_level'), prof.experience_level, 'Not set')}</select>`)}
           ${field('Preferred unit system', `<select name="preferred_unit_system">${opt(enumOpts('unit_system'), prof.preferred_unit_system || 'imperial')}</select>`, 'Saved to your profile. Calculators currently follow the calculator’s own unit setting.')}
           <button class="ghp-btn gold" type="submit">Save profile</button></form>
-        <div class="ghp-card"><h2>Plan</h2><dl class="ghp-dl">${planRows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${R.billing.enabled() && (subs.length || ent.source === 'stripe')
+        <div class="ghp-card"><h2>Plan</h2>${cancelNote}<dl class="ghp-dl">${planRows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${R.billing.enabled() && (subs.length || ent.source === 'stripe')
           ? '<p class="ghp-fine">Change your plan, update your card or cancel in Manage billing (Stripe).</p><div class="ghp-cta-row"><button class="ghp-btn" data-action="portal">Manage billing</button></div>'
           : '<p class="ghp-fine">Your plan comes from your Gearhead Labs account and can’t be changed here.</p>'}</div>
         ${ent.isPremium ? '' : premiumOfferCard({ signedIn: true, hadSubscription: subs.length > 0 })}${dev}<button class="ghp-btn wide" data-action="signout">Sign out</button>`);
