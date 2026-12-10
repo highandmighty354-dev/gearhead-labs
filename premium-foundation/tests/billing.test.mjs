@@ -188,6 +188,12 @@ try {
   check('session: return URLs come from server configuration only (query and fragment stripped), no promotion codes',
     p.success_url === 'https://highandmighty354-dev.github.io/gearhead-labs/index.html?view=profile&checkout=success'
     && p.cancel_url === 'https://highandmighty354-dev.github.io/gearhead-labs/index.html?view=profile&checkout=cancelled' && p.allow_promotion_codes === false, p);
+  check('sales tax off by default: no automatic_tax or address collection sent', p.automatic_tax === undefined && p.billing_address_collection === undefined, p);
+  { const before = A.st.calls.length;
+    await checkout({ ...dA, config: { ...config, automaticTax: true } }, 'jwt-A', 'month');
+    const tp = A.st.calls.slice(before).filter(c => c[0] === 'createCheckoutSession').pop();
+    check('sales tax on (BILLING_AUTOMATIC_TAX): automatic tax, billing address required, address saved to the customer',
+      tp && tp[1].automatic_tax && tp[1].automatic_tax.enabled === true && tp[1].billing_address_collection === 'required' && tp[1].customer_update.address === 'auto', tp && tp[1]); }
   r = await checkout(dA, 'jwt-A', 'year');
   check('the yearly button uses the yearly price', A.st.calls.filter(c => c[0] === 'createCheckoutSession').pop()[1].line_items[0].price === PRICE.year);
   check('a second checkout reuses the same customer (no duplicate Stripe customer)', A.st.calls.filter(c => c[0] === 'createCustomer').length === 1);

@@ -6,7 +6,7 @@ import { createStripeClient } from './stripe.js';
 import { createSupabaseBillingDb } from './db-supabase.js';
 
 function env(name: string): string {
-  const v = Deno.env.get(name);
+  const v = (Deno.env.get(name) ?? '').trim();
   if (!v) throw new Error(`missing function secret ${name}`);
   return v;
 }
@@ -20,12 +20,13 @@ export function billingDeps() {
     config: {
       returnUrl: env('BILLING_RETURN_URL'),
       allowedOrigins: env('BILLING_ALLOWED_ORIGINS').split(',').map((s) => s.trim()).filter(Boolean),
+      automaticTax: (Deno.env.get('BILLING_AUTOMATIC_TAX') ?? '').trim() === 'true',
     },
     async getUser(jwt: string) {
       const { data, error } = await anon.auth.getUser(jwt);
       return error || !data?.user ? null : { id: data.user.id, email: data.user.email ?? null };
     },
-    webhookSecret: Deno.env.get('STRIPE_WEBHOOK_SECRET') ?? '',
+    webhookSecret: (Deno.env.get('STRIPE_WEBHOOK_SECRET') ?? '').trim(),
     now: () => new Date(),
   };
 }

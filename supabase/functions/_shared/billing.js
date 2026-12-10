@@ -76,6 +76,9 @@ export async function startCheckout({ accountId, email, interval }, deps) {
     success_url: withQuery(base, 'view=profile&checkout=success'),
     cancel_url: withQuery(base, 'view=profile&checkout=cancelled'),
     allow_promotion_codes: false,
+    /* Sales tax (owner decision 2026-12-09: prices are PLUS tax). Off until Stripe Tax is activated in the Stripe
+       dashboard (Checkout fails if automatic tax is requested before that), switched on by BILLING_AUTOMATIC_TAX=true. */
+    ...(config.automaticTax ? { automatic_tax: { enabled: true }, billing_address_collection: 'required', customer_update: { address: 'auto', name: 'auto' } } : {}),
   }, `gh-checkout-${accountId}-${interval}-${trialDays || 0}-${tenMinuteBucket(now())}`);
   if (!session || typeof session.url !== 'string' || !session.url.startsWith('https://')) throw new BillingError(502, 'stripe_error', 'Stripe did not return a checkout page.');
   return { url: session.url, trial: Boolean(trialDays), trialDays: trialDays || 0 };
