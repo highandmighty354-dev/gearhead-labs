@@ -22,4 +22,6 @@ RC=0
 PF_PGHOST="$TMP" PF_PGPORT="$PORT" node "$HERE/tests/pf.test.js" || RC=$?
 echo "== Analytics (0501) suite: synthetic events only =="
 PF_PGHOST="$TMP" PF_PGPORT="$PORT" node "$HERE/tests/analytics.test.js" || RC=$?
+echo "== Stripe billing suite (test-mode design; simulated Stripe, same throwaway cluster) =="
+PF_PGHOST="$TMP" PF_PGPORT="$PORT" node "$HERE/tests/billing.test.mjs" || RC=$?
 exit $RC

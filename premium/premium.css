@@ -174,3 +174,5 @@ a.ghp-nav-item{text-decoration:none}   /* the Encyclopedia item is a link (Issue
 .ghp-offer-list{margin:0;padding-left:18px}
 .ghp-offer-list li{margin:0 0 6px;font-size:14px;line-height:1.5}
 .ghp-offer-list b{color:var(--ghp-text)}
+
+.ghp-cancel-note{border:1px solid #c9a227;background:rgba(201,162,39,.10);border-radius:10px;padding:12px 14px;margin:6px 0 14px;line-height:1.45}
